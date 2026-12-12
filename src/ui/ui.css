@@ -1,0 +1,52 @@
+/* WP3 basic theme (F9). WP6 may replace this with src/theme/. */
+@reference 'tailwindcss';
+
+.starfield {
+  background-color: #0b1226;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #e0f2fe 99%, transparent),
+    radial-gradient(1px 1px at 72% 12%, #f8fafc 99%, transparent),
+    radial-gradient(1.5px 1.5px at 38% 64%, #bae6fd 99%, transparent),
+    radial-gradient(1px 1px at 86% 48%, #f8fafc 99%, transparent),
+    radial-gradient(1px 1px at 22% 86%, #e0f2fe 99%, transparent),
+    radial-gradient(1.5px 1.5px at 58% 30%, #f8fafc 99%, transparent),
+    radial-gradient(1px 1px at 94% 82%, #bae6fd 99%, transparent),
+    radial-gradient(1px 1px at 6% 52%, #f8fafc 99%, transparent),
+    linear-gradient(180deg, #0b1226 0%, #111c3a 100%);
+  background-attachment: fixed;
+}
+
+.panel {
+  @apply rounded-xl border border-slate-700 bg-slate-950/80 p-4 shadow-lg backdrop-blur-sm;
+}
+.panel-title {
+  @apply mb-3 text-lg font-semibold text-sky-100;
+}
+.step-label {
+  @apply mb-2 text-sm font-semibold text-slate-300;
+}
+.choice {
+  @apply rounded-lg border border-slate-600 bg-slate-900 p-2 text-left text-slate-100 transition-colors hover:border-sky-400 disabled:cursor-not-allowed disabled:opacity-50;
+}
+.choice-on {
+  @apply border-sky-300 bg-sky-900/70 ring-2 ring-sky-300;
+}
+.btn-primary {
+  @apply rounded-lg bg-sky-300 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-200 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+}
+.btn-launch {
+  @apply rounded-lg bg-emerald-400 px-4 py-3 text-lg font-bold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+}
+.btn-secondary {
+  @apply rounded-lg border border-slate-500 px-4 py-2 text-slate-100 hover:border-slate-300;
+}
+:is(.choice, .btn-primary, .btn-launch, .btn-secondary):focus-visible {
+  @apply outline-2 outline-offset-2 outline-amber-300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

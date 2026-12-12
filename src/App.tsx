@@ -1,21 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { StationData } from './engine/types';
+import { MissionScreen } from './ui/MissionScreen';
 
 type Load = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: StationData };
-
-// Sim clock = meta.as_of + elapsed_min. Never the real clock.
-// WP2 replaces this with simClock() from src/engine.
-function formatSimClock(asOf: string, elapsedMin: number): string {
-  const t = new Date(Date.parse(asOf) + elapsedMin * 60_000);
-  return new Intl.DateTimeFormat('tr-TR', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(t) + ' UTC';
-}
 
 export default function App() {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
@@ -32,20 +19,14 @@ export default function App() {
       );
   }, []);
 
+  if (load.kind === 'ready') return <MissionScreen data={load.data} />;
+
   return (
-    <main className="min-h-screen p-8">
+    <main className="min-h-screen bg-[#0b1226] p-8 text-slate-100">
       <h1 className="text-3xl font-bold tracking-tight">Aurora-26 Görev Kontrol</h1>
       <p className="mt-4 text-lg text-sky-200" aria-live="polite">
         {load.kind === 'loading' && 'Veri seti yükleniyor…'}
         {load.kind === 'error' && <span role="alert">⚠ {load.message}</span>}
-        {load.kind === 'ready' && (
-          <>
-            Simülasyon saati:{' '}
-            <time dateTime={load.data.meta.as_of} className="font-mono">
-              {formatSimClock(load.data.meta.as_of, load.data.mission.elapsed_min)}
-            </time>
-          </>
-        )}
       </p>
     </main>
   );
