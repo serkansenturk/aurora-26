@@ -22,7 +22,7 @@ export function ResourceBar({ label, value, max, reserve, reserveLabel }: Props)
         </span>
       </div>
       <div className="relative mt-1 h-3 rounded bg-slate-800 ring-1 ring-slate-600" aria-hidden="true">
-        <div className={`h-full rounded ${low ? 'bg-red-500' : 'bg-sky-400'}`} style={{ width: `${pct}%` }} />
+        <div className={`bar-fill h-full rounded ${low ? 'bg-red-500' : 'bg-sky-400'}`} style={{ width: `${pct}%` }} />
         {reserve !== undefined && (
           <div
             className="absolute -top-1 -bottom-1 w-0.5 bg-amber-300"

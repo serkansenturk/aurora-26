@@ -1,34 +1,44 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer, type Dispatch } from 'react';
 import type { StationData } from '../engine/types';
-import { AlertList } from './AlertList';
-import { CommandPanel } from './CommandPanel';
-import { LaunchPanel } from './LaunchPanel';
-import { ModuleMap } from './ModuleMap';
-import { StatusBar } from './StatusBar';
-import { initUiState, missionReducer, type UiState } from './missionReducer';
+import { CockpitWindow } from './cockpit/CockpitWindow';
+import { Hud } from './cockpit/Hud';
+import { LeftConsole } from './cockpit/LeftConsole';
+import { MainScreen } from './cockpit/MainScreen';
+import { RightConsole } from './cockpit/RightConsole';
+import './cockpit/cockpit.css';
+import { initUiState, missionReducer, type UiAction, type UiState } from './missionReducer';
+import { runDurationMs, usePrefersReducedMotion } from './motion';
 import './ui.css';
 
-/** Pure layout for a given UI state (also used by tests via server rendering). */
-export function MissionView({ ui, data, dispatch }: { ui: UiState; data: StationData; dispatch: (a: Parameters<typeof missionReducer>[1]) => void }) {
+interface ViewProps {
+  ui: UiState;
+  data: StationData;
+  dispatch: Dispatch<UiAction>;
+  /** Length of the running-command animation. */
+  runMs?: number;
+}
+
+/** The cockpit for a given UI state (pure; also server-rendered in tests). */
+export function MissionView({ ui, data, dispatch, runMs = 0 }: ViewProps) {
+  const mode = ui.sim.departed ? 'is-launched' : ui.running ? 'is-running' : '';
   return (
-    <div className="starfield min-h-screen text-slate-100">
-      <main className="mx-auto flex max-w-[1500px] flex-col gap-4 p-4">
-        <header className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-sky-50">
-            <span aria-hidden="true">❄ </span>Aurora-26 Görev Kontrol
-          </h1>
-          <p className="text-sm text-slate-300">
-            Görev: 4 astronotu Noel sabahı 06.00 UTC'ye kadar Dünya'ya ulaştır.
-          </p>
-        </header>
-        <StatusBar sim={ui.sim} data={data} />
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <ModuleMap sim={ui.sim} data={data} />
-            <AlertList sim={ui.sim} data={data} />
-          </div>
-          <CommandPanel ui={ui} data={data} dispatch={dispatch} />
-          <LaunchPanel sim={ui.sim} data={data} dispatch={dispatch} />
+    <div className={`cockpit min-h-screen text-slate-100 ${mode}`}>
+      <h1 className="sr-only">Aurora-26 Görev Kontrol</h1>
+      <CockpitWindow>
+        <p className="absolute left-1/2 top-2 -translate-x-1/2 text-xs font-semibold tracking-[0.3em] text-cyan-200/90" aria-hidden="true">
+          ❄ AURORA-26 GÖREV KONTROL ❄
+        </p>
+        <Hud ui={ui} data={data} />
+      </CockpitWindow>
+      <main className="console relative">
+        <div className="thrusters" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+        <div className="relative mx-auto grid max-w-[1500px] gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.15fr)]">
+          <LeftConsole ui={ui} data={data} dispatch={dispatch} />
+          <MainScreen ui={ui} data={data} dispatch={dispatch} />
+          <RightConsole ui={ui} data={data} dispatch={dispatch} runMs={runMs} />
         </div>
       </main>
     </div>
@@ -36,10 +46,16 @@ export function MissionView({ ui, data, dispatch }: { ui: UiState; data: Station
 }
 
 export function MissionScreen({ data }: { data: StationData }) {
-  const [ui, dispatch] = useReducer(
-    (s: UiState, a: Parameters<typeof missionReducer>[1]) => missionReducer(s, a, data),
-    data,
-    initUiState,
-  );
-  return <MissionView ui={ui} data={data} dispatch={dispatch} />;
+  const [ui, dispatch] = useReducer((s: UiState, a: UiAction) => missionReducer(s, a, data), data, initUiState);
+  const reduced = usePrefersReducedMotion();
+  const runMs = ui.running ? runDurationMs(ui.running.durationMin, reduced) : 0;
+
+  // D6: the robot is busy only while the command animates; then the engine result is committed.
+  useEffect(() => {
+    if (!ui.running) return;
+    const t = window.setTimeout(() => dispatch({ type: 'finish_run' }), runMs);
+    return () => window.clearTimeout(t);
+  }, [ui.running, runMs]);
+
+  return <MissionView ui={ui} data={data} dispatch={dispatch} runMs={runMs} />;
 }

@@ -1,51 +1,115 @@
-/* WP3 basic theme (F9). WP6 may replace this with src/theme/. */
+/* Shared UI motion (repair flow, station, feedback). Cockpit look lives in cockpit/cockpit.css. */
 @reference 'tailwindcss';
 
-.starfield {
-  background-color: #0b1226;
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, #e0f2fe 99%, transparent),
-    radial-gradient(1px 1px at 72% 12%, #f8fafc 99%, transparent),
-    radial-gradient(1.5px 1.5px at 38% 64%, #bae6fd 99%, transparent),
-    radial-gradient(1px 1px at 86% 48%, #f8fafc 99%, transparent),
-    radial-gradient(1px 1px at 22% 86%, #e0f2fe 99%, transparent),
-    radial-gradient(1.5px 1.5px at 58% 30%, #f8fafc 99%, transparent),
-    radial-gradient(1px 1px at 94% 82%, #bae6fd 99%, transparent),
-    radial-gradient(1px 1px at 6% 52%, #f8fafc 99%, transparent),
-    linear-gradient(180deg, #0b1226 0%, #111c3a 100%);
-  background-attachment: fixed;
+/* ---------- Motion (all switched off by prefers-reduced-motion below) ---------- */
+
+@keyframes twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
 }
 
-.panel {
-  @apply rounded-xl border border-slate-700 bg-slate-950/80 p-4 shadow-lg backdrop-blur-sm;
+/* Resource and health bars glide to their new value */
+.bar-fill {
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.panel-title {
-  @apply mb-3 text-lg font-semibold text-sky-100;
+
+/* Repair flow */
+.node-available {
+  animation: node-pulse 1.8s ease-in-out infinite;
 }
-.step-label {
-  @apply mb-2 text-sm font-semibold text-slate-300;
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(125 211 252 / 0); }
+  50% { box-shadow: 0 0 0 5px rgb(125 211 252 / 0.45); }
 }
-.choice {
-  @apply rounded-lg border border-slate-600 bg-slate-900 p-2 text-left text-slate-100 transition-colors hover:border-sky-400 disabled:cursor-not-allowed disabled:opacity-50;
+.node-running {
+  animation: node-run 0.9s ease-in-out infinite;
 }
-.choice-on {
-  @apply border-sky-300 bg-sky-900/70 ring-2 ring-sky-300;
+@keyframes node-run {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(252 211 77 / 0.2); }
+  50% { box-shadow: 0 0 0 6px rgb(252 211 77 / 0.55); }
 }
-.btn-primary {
-  @apply rounded-lg bg-sky-300 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-200 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+.flow-node {
+  transition: background-color 400ms, border-color 400ms, scale 200ms;
 }
-.btn-launch {
-  @apply rounded-lg bg-emerald-400 px-4 py-3 text-lg font-bold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+.flow-node:not(:disabled):hover {
+  scale: 1.04; /* Tailwind v4 positions with `translate`, so only scale here */
 }
-.btn-secondary {
-  @apply rounded-lg border border-slate-500 px-4 py-2 text-slate-100 hover:border-slate-300;
+.flow-node:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
 }
-:is(.choice, .btn-primary, .btn-launch, .btn-secondary):focus-visible {
-  @apply outline-2 outline-offset-2 outline-amber-300;
+.edge-flow {
+  animation: edge-flow 0.9s linear infinite;
+}
+@keyframes edge-flow {
+  to { stroke-dashoffset: -22; }
+}
+
+/* Station */
+.robot-token {
+  transition: left 650ms cubic-bezier(0.65, 0, 0.35, 1), top 650ms cubic-bezier(0.65, 0, 0.35, 1), background-color 300ms;
+}
+.module-repairing {
+  animation: node-run 0.9s ease-in-out infinite;
+}
+.module-repaired {
+  animation: repaired 1.4s ease-out 1;
+}
+@keyframes repaired {
+  0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.95); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 18px rgb(52 211 153 / 0); transform: scale(1); }
+}
+.pulse-icon {
+  animation: pulse-icon 1.2s ease-in-out infinite;
+}
+@keyframes pulse-icon {
+  50% { opacity: 0.35; }
+}
+.spin {
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Running command */
+.run-bar {
+  width: 100%;
+  animation-name: run-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes run-bar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Feedback */
+.notice {
+  animation: notice-in 300ms ease-out;
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.check-ok {
+  animation: check-pop 500ms ease-out;
+}
+@keyframes check-pop {
+  0% { transform: scale(0.96); background-color: rgb(16 185 129 / 0.25); }
+  100% { transform: scale(1); background-color: transparent; }
+}
+.rocket-fly {
+  animation: rocket-fly 1.6s ease-in-out infinite alternate;
+}
+@keyframes rocket-fly {
+  from { transform: translateY(2px) rotate(-8deg); }
+  to { transform: translateY(-6px) rotate(8deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

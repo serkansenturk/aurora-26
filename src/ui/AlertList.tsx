@@ -12,8 +12,8 @@ export function AlertList({ sim, data }: Props) {
     (a, b) => SEVERITY[a.severity].rank - SEVERITY[b.severity].rank || a.timestamp.localeCompare(b.timestamp),
   );
   return (
-    <section aria-labelledby="alerts-h" className="panel">
-      <h2 id="alerts-h" className="panel-title">Uyarılar</h2>
+    <section aria-labelledby="alerts-h" className="screen-section">
+      <h2 id="alerts-h" className="screen-title">Uyarılar</h2>
       <ul className="space-y-2">
         {logs.map((l) => {
           const meta = SEVERITY[l.severity];

@@ -11,11 +11,12 @@ import { initUiState, missionReducer, type UiAction, type UiState } from './miss
 const data = raw as StationData;
 const reduce = (s: UiState, a: UiAction) => missionReducer(s, a, data);
 
-/** Click task → click robot → click "Çalıştır". */
+/** Click task → click robot → click "Çalıştır", then the animation ends (finish_run). */
 function click(s: UiState, actionId: ActionId, botId: BotId): UiState {
   s = reduce(s, { type: 'select_action', actionId });
   s = reduce(s, { type: 'select_bot', botId });
-  return reduce(s, { type: 'run' });
+  s = reduce(s, { type: 'run' });
+  return reduce(s, { type: 'finish_run' });
 }
 
 const render = (ui: UiState) => renderToStaticMarkup(createElement(MissionView, { ui, data, dispatch: () => {} }));
@@ -133,5 +134,58 @@ describe('reset', () => {
   it('D2: shows "Onarım sürüyor" after scan, before power is nominal', () => {
     const s = click(initUiState(data), 'scan', 'scout');
     expect(render(s)).toContain('Onarım sürüyor');
+  });
+});
+
+describe('visual guidance', () => {
+  const nodeState = (html: string, id: string) =>
+    new RegExp(`data-state="([a-z-]+)"[^>]*aria-label="${data.repair_actions.find((a) => a.id === id)!.name}:`).exec(html)?.[1];
+
+  it('repair flow shows what is done, what can run now and what waits', () => {
+    let html = render(initUiState(data));
+    expect(nodeState(html, 'scan')).toBe('available');
+    expect(nodeState(html, 'power_fix')).toBe('locked');
+    expect(html).toContain('Sıradaki: Güç hattını tara');
+
+    let s = click(click(initUiState(data), 'scan', 'scout'), 'power_fix', 'spark');
+    s = click(s, 'life_fast', 'patch');
+    html = render(s);
+    expect(nodeState(html, 'scan')).toBe('done');
+    expect(nodeState(html, 'life_fast')).toBe('done');
+    expect(nodeState(html, 'life_eco')).toBe('skipped');
+    expect(nodeState(html, 'attitude_fix')).toBe('available');
+    expect(nodeState(html, 'comms_fix')).toBe('available');
+    expect(nodeState(html, 'verify')).toBe('locked');
+    expect(html).toContain('isteğe bağlı');
+  });
+
+  it('a running command animates first and commits on finish (D6: robot busy in UI only)', () => {
+    let s = reduce(initUiState(data), { type: 'select_action', actionId: 'scan' });
+    s = reduce(s, { type: 'select_bot', botId: 'scout' });
+    s = reduce(s, { type: 'run' });
+    expect(s.running?.durationMin).toBe(15);
+    expect(s.sim.elapsedMin).toBe(0); // not committed yet
+    const html = render(s);
+    expect(html).toContain('⚙ meşgul');
+    expect(html).toContain('Onarılıyor…');
+    expect(nodeState(html, 'scan')).toBe('running');
+    // Other input is ignored while running.
+    expect(reduce(s, { type: 'select_action', actionId: 'verify' })).toBe(s);
+    s = reduce(s, { type: 'finish_run' });
+    expect(s.running).toBeNull();
+    expect(s.sim.elapsedMin).toBe(15);
+    expect(s.sim.bots.scout).toEqual({ battery: 42, status: 'idle' });
+  });
+
+  it('flow node click selects the task', () => {
+    const s = reduce(initUiState(data), { type: 'select_action', actionId: 'scan' });
+    expect(s.selectedAction).toBe('scan');
+  });
+
+  it('launch node lights up when all conditions are met', () => {
+    let s = initUiState(data);
+    for (const [a, b] of DEMO1) s = click(s, a, b);
+    expect(render(s)).toContain('data-state="launch-ready"');
+    expect(render(reduce(s, { type: 'launch' }))).toContain('data-state="launched"');
   });
 });
