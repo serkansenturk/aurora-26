@@ -37,8 +37,6 @@ export interface UiState {
   queue: Command[];
   running: Running | null;
   game: OpenGame | null;
-  /** Task mini games on/off (off = steps run straight away, e.g. for a quick demo). */
-  gamesOn: boolean;
   /** Separate score bonus from mini games. Never part of the simulation (rule 5). */
   bonus: number;
   banner: Banner | null;
@@ -51,7 +49,6 @@ export type UiAction =
   | { type: 'finish_run' }
   | { type: 'game_done'; won: boolean; score: number }
   | { type: 'game_skip' }
-  | { type: 'toggle_games' }
   | { type: 'reset' };
 
 export const initUiState = (data: StationData): UiState => ({
@@ -60,7 +57,6 @@ export const initUiState = (data: StationData): UiState => ({
   queue: [],
   running: null,
   game: null,
-  gamesOn: true,
   bonus: 0,
   banner: null,
   notice: null,
@@ -110,7 +106,7 @@ function next(state: UiState, data: StationData): UiState {
   }
   const r = applyCommand(state.sim, cmd, data);
   if (!r.ok) return stop(state, cmd, r.code, r.reason);
-  const gameId = state.gamesOn ? GAME_FOR[cmd.action_id] : undefined;
+  const gameId = GAME_FOR[cmd.action_id];
   if (gameId) {
     return {
       ...state,
@@ -207,17 +203,9 @@ export function missionReducer(state: UiState, action: UiAction, data: StationDa
       if (!state.game) return state;
       return startRun(state, state.game.command, data, 'Oyun atlandı. ');
     }
-    case 'toggle_games':
-      if (busy(state)) return state;
-      return {
-        ...state,
-        gamesOn: !state.gamesOn,
-        notice: { kind: 'info', text: `Görev oyunları ${state.gamesOn ? 'kapalı' : 'açık'}.` },
-      };
     case 'reset':
       return {
         ...initUiState(data),
-        gamesOn: state.gamesOn,
         notice: { kind: 'info', text: 'Simülasyon başlangıç durumuna döndü.' },
       };
   }

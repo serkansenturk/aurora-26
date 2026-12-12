@@ -14,7 +14,7 @@ const finish = (s: UiState): UiState => {
 };
 
 describe('task games never change the simulation (rule 5)', () => {
-  it('power mission: same engine result whether the cable game is won, lost, skipped or games are off', () => {
+  it('power mission: same engine result whether the cable game is won, lost or skipped', () => {
     const start = initUiState(data);
     const opened = reduce(start, { type: 'start_mission', missionId: 'power' });
     expect(opened.game?.gameId).toBe('cables');
@@ -23,9 +23,8 @@ describe('task games never change the simulation (rule 5)', () => {
     const won = finish(reduce(opened, { type: 'game_done', won: true, score: 180 }));
     const lost = finish(reduce(opened, { type: 'game_done', won: false, score: 0 }));
     const skipped = finish(reduce(opened, { type: 'game_skip' }));
-    const off = finish(reduce(reduce(start, { type: 'toggle_games' }), { type: 'start_mission', missionId: 'power' }));
 
-    for (const s of [lost, skipped, off]) expect(s.sim).toEqual(won.sim);
+    for (const s of [lost, skipped]) expect(s.sim).toEqual(won.sim);
     expect(won.sim.completed).toEqual(['scan', 'power_fix']);
     expect(won.bonus).toBe(180);
     expect(lost.bonus).toBe(0);
@@ -41,10 +40,8 @@ describe('task games never change the simulation (rule 5)', () => {
   it('other input is ignored while a game is open; reset closes it', () => {
     const opened = reduce(initUiState(data), { type: 'start_mission', missionId: 'power' });
     expect(reduce(opened, { type: 'start_launch' })).toBe(opened);
-    expect(reduce(opened, { type: 'toggle_games' })).toBe(opened);
     const r = reduce(opened, { type: 'reset' });
     expect(r.game).toBeNull();
-    expect(r.gamesOn).toBe(true);
   });
 
   it('games are mapped to scan, life support and calibrate only', () => {

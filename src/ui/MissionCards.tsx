@@ -82,7 +82,7 @@ function MissionCard({
       </header>
 
       <p className="mt-1 text-xs leading-snug text-slate-300">{m.tagline}</p>
-      {ui.gamesOn && games.length > 0 && (
+      {games.length > 0 && (
         <p className="mt-1 text-[11px] text-amber-200">🎮 {games.map((g) => GAME_INFO[g!].title).join(', ')}</p>
       )}
 

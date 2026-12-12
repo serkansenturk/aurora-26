@@ -165,12 +165,10 @@ describe('mission flow', () => {
     expect(s.active).toBeNull();
   });
 
-  it('reset returns to the start in one click and keeps the games switch', () => {
-    let s = reduce(initUiState(data), { type: 'toggle_games' });
-    s = play(s, { type: 'start_mission', missionId: 'power' });
+  it('reset returns to the start in one click', () => {
+    let s = play(initUiState(data), { type: 'start_mission', missionId: 'power' });
     s = reduce(s, { type: 'reset' });
     expect(s.sim).toEqual(initUiState(data).sim);
-    expect(s.gamesOn).toBe(false);
     expect(s.bonus).toBe(0);
   });
 });

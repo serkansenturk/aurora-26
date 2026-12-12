@@ -3,10 +3,9 @@ import type { StationData } from '../engine/types';
 import { MODULE_STATUS, formatReading } from './labels';
 import type { UiAction, UiState } from './missionReducer';
 
-/** Left dashboard: the six modules at a glance (F1), plus the games switch and reset. */
+/** Left dashboard: the six modules at a glance (F1), plus reset. */
 export function StationStatus({ ui, data, dispatch }: { ui: UiState; data: StationData; dispatch: Dispatch<UiAction> }) {
   const { sim } = ui;
-  const busy = !!(ui.running || ui.game || ui.queue.length);
   return (
     <section aria-labelledby="station-h" className="console-panel absolute flex flex-col" style={{ left: 20, top: 506, width: 336, height: 292 }}>
       <h2 id="station-h" className="console-label">İstasyon</h2>
@@ -31,17 +30,7 @@ export function StationStatus({ ui, data, dispatch }: { ui: UiState; data: Stati
           );
         })}
       </ul>
-      <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-        <button
-          type="button"
-          aria-pressed={ui.gamesOn}
-          disabled={busy}
-          onClick={() => dispatch({ type: 'toggle_games' })}
-          className={`hw-key ${ui.gamesOn ? 'hw-key-on' : ''}`}
-        >
-          <span className={`led ${ui.gamesOn ? 'led-green' : 'led-off'}`} aria-hidden="true" />
-          🎮 Görev oyunları: {ui.gamesOn ? 'Açık' : 'Kapalı'}
-        </button>
+      <div className="mt-auto flex items-center justify-end gap-2 pt-2">
         <button type="button" className="btn-reset" onClick={() => dispatch({ type: 'reset' })} title="Onay istemez ve geri alınamaz">
           ↺ Reset
         </button>
