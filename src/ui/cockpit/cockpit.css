@@ -1,0 +1,2384 @@
+/* Cockpit stage: space + Earth outside, canopy, holograms on the glass, dashboard consoles.
+   All motion is switched off by the prefers-reduced-motion rule in ../ui.css. */
+@reference 'tailwindcss';
+
+.cockpit {
+  background: #020308;
+}
+.is-covered .stage-shell {
+  visibility: hidden;
+}
+.is-covered .stage,
+.is-covered .stage *,
+.is-covered .stage *::before,
+.is-covered .stage *::after {
+  animation: none !important;
+}
+.stage {
+  background: #01030a;
+}
+
+/* ---------------- Outside: space and Earth ---------------- */
+.space-nebula {
+  background:
+    radial-gradient(ellipse 30% 22% at 52% 28%, rgb(94 234 212 / 0.18), transparent 70%),
+    radial-gradient(ellipse 34% 26% at 44% 22%, rgb(167 139 250 / 0.22), transparent 70%),
+    #01030a;
+}
+.space-aurora-img {
+  position: absolute;
+  inset: -4% -5%;
+  width: 110%;
+  height: 78%;
+  object-fit: cover;
+  opacity: 0.9;
+  filter: saturate(1.15) brightness(0.95);
+  animation: aurora-breathe 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes aurora-breathe {
+  0% { transform: scale(1.03) translate3d(-1.5%, 0%, 0); }
+  50% { transform: scale(1.08) translate3d(1%, -1.5%, 0); }
+  100% { transform: scale(1.05) translate3d(2%, 1%, 0); }
+}
+.space-aurora-veil {
+  background:
+    radial-gradient(ellipse 46% 24% at 32% 22%, rgb(52 211 153 / 0.18), transparent 70%),
+    radial-gradient(ellipse 42% 22% at 68% 20%, rgb(250 204 21 / 0.1), transparent 70%),
+    radial-gradient(ellipse 38% 28% at 52% 16%, rgb(56 189 248 / 0.14), transparent 72%);
+  animation: aurora-shimmer 11s ease-in-out infinite alternate;
+}
+@keyframes aurora-shimmer {
+  0% { opacity: 0.45; transform: translateX(-18px) scaleY(0.95); }
+  50% { opacity: 0.9; transform: translateX(14px) scaleY(1.06); }
+  100% { opacity: 0.6; transform: translateX(26px) scaleY(1); }
+}
+.is-launched .space-aurora-img {
+  animation-duration: 5s;
+  filter: saturate(1.35) brightness(1.18);
+}
+
+/* Shooting stars across the upper space sky */
+.meteor {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(186 230 253 / 0.8), #fef08a);
+  box-shadow: 0 0 10px rgb(253 224 71 / 0.75);
+  opacity: 0;
+  transform: rotate(16deg);
+}
+.meteor-1 { top: 82px; left: 16%; animation: meteor-shoot 11s ease-out 2s infinite; }
+.meteor-2 { top: 138px; left: 54%; animation: meteor-shoot 15s ease-out 7.5s infinite; }
+.meteor-3 { top: 66px; left: 72%; animation: meteor-shoot 19s ease-out 13s infinite; }
+@keyframes meteor-shoot {
+  0%, 84%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(16deg) scaleX(0.4); }
+  88% { opacity: 1; }
+  94% { opacity: 0; transform: translate3d(240px, 68px, 0) rotate(16deg) scaleX(1.25); }
+}
+
+/* Orbital Santa sleigh Easter egg gliding across the upper windows */
+.sleigh-glide {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  width: 256px;
+  animation: sleigh-across 28s linear -6s infinite;
+  will-change: transform;
+}
+.sleigh-sprite {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 14px rgb(253 224 71 / 0.65));
+  animation: sleigh-bob 3.2s ease-in-out infinite;
+}
+@keyframes sleigh-across {
+  0% { transform: translate3d(-290px, 38px, 0) scale(0.86); opacity: 0; }
+  7% { opacity: 0.92; }
+  50% { transform: translate3d(610px, -14px, 0) scale(0.95); opacity: 0.95; }
+  92% { opacity: 0.9; }
+  100% { transform: translate3d(1560px, 24px, 0) scale(0.84); opacity: 0; }
+}
+@keyframes sleigh-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+.is-launched .sleigh-glide { animation-duration: 9s; }
+
+/* Cosmic snow & golden stardust motes */
+.snow-mote {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 25%, rgb(186 230 253 / 0.72) 65%, transparent 100%);
+  animation: snow-fall linear infinite;
+}
+.snow-mote-gold {
+  background: radial-gradient(circle, #fef9c3 25%, rgb(251 191 36 / 0.78) 65%, transparent 100%);
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -10px, 0) scale(0.7); opacity: 0; }
+  12% { opacity: 0.85; }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(var(--drift, 20px), 480px, 0) scale(1); opacity: 0; }
+}
+
+/* Soft launch starlight glow (no repeating-conic-gradient/mask-image to keep GPU tile cache clean) */
+.warp-lines {
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 42% at 50% 34%, rgb(186 230 253 / 0.22), rgb(253 224 71 / 0.1) 42%, transparent 72%);
+  transition: opacity 0.8s ease-out;
+}
+.is-launched .warp-lines {
+  animation: launch-glow-once 3.4s ease-out forwards;
+}
+@keyframes launch-glow-once {
+  0% { opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+.space-stars {
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 18% 34%, #e0f2fe 99%, transparent),
+    radial-gradient(1.5px 1.5px at 27% 8%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 33% 42%, #c7d2fe 99%, transparent),
+    radial-gradient(1px 1px at 41% 18%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 47% 36%, #e0f2fe 99%, transparent),
+    radial-gradient(1px 1px at 55% 10%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 61% 27%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 68% 44%, #bae6fd 99%, transparent),
+    radial-gradient(1px 1px at 74% 15%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 83% 30%, #e0f2fe 99%, transparent),
+    radial-gradient(1px 1px at 91% 9%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 96% 38%, #fff 99%, transparent);
+  background-size: 720px 540px;
+  /* Wider than the stage by one tile, then slid by one tile: a seamless loop that only
+     moves a composited layer. Animating background-position repainted all of space every frame. */
+  right: -720px;
+  will-change: transform;
+  animation: drift 90s linear infinite;
+}
+.space-stars-2 {
+  background-size: 470px 380px;
+  background-position: 120px 60px;
+  right: -470px;
+  opacity: 0.7;
+  animation: drift-2 60s linear infinite, twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to { transform: translate3d(-720px, 0, 0); }
+}
+@keyframes drift-2 {
+  to { transform: translate3d(-470px, 0, 0); }
+}
+.is-running .space-stars { animation-duration: 30s; }
+.is-launched .space-stars { animation-duration: 5s; }
+
+.earth {
+  position: absolute;
+  left: 220px;
+  top: 282px;
+  width: 1560px;
+  height: 1560px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #04122b;
+  box-shadow:
+    0 0 26px 8px rgb(125 211 252 / 0.55),
+    0 0 90px 30px rgb(56 189 248 / 0.22),
+    0 0 220px 60px rgb(56 189 248 / 0.08);
+  transition: transform 9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+  contain: paint;
+}
+.earth-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.earth-aurora {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 46% 10% at 50% 3%, rgb(52 211 153 / 0.45), rgb(56 189 248 / 0.2) 55%, transparent 80%);
+  animation: earth-aurora 6s ease-in-out infinite alternate;
+}
+@keyframes earth-aurora {
+  0% { opacity: 0.45; transform: scaleX(0.94); }
+  100% { opacity: 0.95; transform: scaleX(1.06); }
+}
+.earth-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 24px 6px rgb(147 197 253 / 0.45);
+}
+.is-launched .earth { transform: translate(-90px, -70px) scale(1.18); }
+
+/* ---------------- Festive Cockpit Lights & Holographic Tree ---------------- */
+.aurora-sign {
+  text-shadow: 0 0 10px rgb(34 211 238 / 0.7), 0 0 2px #fff;
+}
+.power-on .aurora-sign {
+  text-shadow: 0 0 12px rgb(52 211 153 / 0.85), 0 0 22px rgb(250 204 21 / 0.4);
+}
+@keyframes sign-glow {
+  from { text-shadow: 0 0 8px rgb(34 211 238 / 0.65); }
+  to { text-shadow: 0 0 14px rgb(52 211 153 / 0.9), 0 0 24px rgb(250 204 21 / 0.45); }
+}
+
+.garland-core {
+  fill: var(--bulb);
+  filter: drop-shadow(0 0 4px var(--bulb));
+}
+.garland-halo {
+  fill: var(--bulb);
+  opacity: 0.28;
+  filter: blur(2px);
+}
+.power-off .garland-bulb {
+  opacity: 0.24;
+  animation: garland-dim 4.5s ease-in-out infinite alternate;
+}
+.power-on .garland-bulb {
+  animation: garland-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes garland-twinkle {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+@keyframes garland-dim {
+  0%, 82%, 100% { opacity: 0.16; }
+  88% { opacity: 0.42; }
+}
+
+.holo-tree-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: opacity 1.4s ease-out, filter 1.4s ease-out;
+}
+.holo-tree-img {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgb(34 211 238 / 0.6));
+  animation: holo-tree-float 4.2s ease-in-out infinite;
+}
+.holo-tree-beam {
+  position: absolute;
+  bottom: 8px;
+  width: 72px;
+  height: 108px;
+  background: linear-gradient(180deg, transparent, rgb(34 211 238 / 0.14) 55%, rgb(52 211 153 / 0.35));
+  clip-path: polygon(12% 0%, 88% 0%, 62% 100%, 38% 100%);
+  filter: blur(4px);
+  animation: holo-beam-pulse 3.2s ease-in-out infinite alternate;
+}
+.holo-tree-base {
+  position: absolute;
+  bottom: 4px;
+  width: 44px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #a5f3fc 0%, rgb(34 211 238 / 0.7) 45%, transparent 75%);
+  box-shadow: 0 0 14px rgb(34 211 238 / 0.85);
+}
+.power-off .holo-tree-wrap {
+  opacity: 0.34;
+  filter: saturate(0.45) brightness(0.7);
+}
+.power-on .holo-tree-wrap {
+  opacity: 0.98;
+  filter: saturate(1.15) brightness(1.06);
+}
+@keyframes holo-tree-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.025); }
+}
+@keyframes holo-beam-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 0.95; }
+}
+
+/* ---------------- EVA Repair Drones outside the cockpit ---------------- */
+.eva-drone {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: drone-enter 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes drone-enter {
+  from { opacity: 0; transform: translate3d(-46px, -18px, 0) scale(0.76); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.drone-flight {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  animation: drone-hover 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+.eva-drone.is-working .drone-flight {
+  animation: drone-work 1.9s ease-in-out infinite;
+}
+@keyframes drone-hover {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(4px, -9px, 0) rotate(2.5deg); }
+}
+@keyframes drone-work {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  35% { transform: translate3d(10px, -8px, 0) rotate(3deg); }
+  70% { transform: translate3d(-4px, -4px, 0) rotate(-1deg); }
+}
+.drone-sprite {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgb(34 211 238 / 0.5));
+}
+.drone-spark .drone-sprite { filter: drop-shadow(0 0 14px rgb(251 191 36 / 0.6)); }
+.drone-patch .drone-sprite { filter: drop-shadow(0 0 14px rgb(52 211 153 / 0.6)); }
+
+.drone-thruster {
+  position: absolute;
+  left: -6px;
+  bottom: 18px;
+  width: 34px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at right, #ecfeff 0%, #38bdf8 40%, transparent 80%);
+  transform: rotate(-22deg);
+  animation: thruster-flicker 520ms ease-in-out infinite alternate;
+}
+.drone-spark .drone-thruster {
+  background: radial-gradient(ellipse at right, #fef9c3 0%, #f59e0b 45%, transparent 80%);
+}
+.drone-patch .drone-thruster {
+  background: radial-gradient(ellipse at right, #d1fae5 0%, #10b981 45%, transparent 80%);
+}
+@keyframes thruster-flicker {
+  from { opacity: 0.55; transform: rotate(-22deg) scaleX(0.8); }
+  to { opacity: 1; transform: rotate(-22deg) scaleX(1.2); }
+}
+
+/* SCOUT optical scanner beam */
+.drone-vfx-scan {
+  position: absolute;
+  left: 78px;
+  top: 26px;
+  width: 130px;
+  height: 62px;
+  background: linear-gradient(90deg, rgb(56 189 248 / 0.52), rgb(103 232 249 / 0.14) 65%, transparent);
+  clip-path: polygon(0% 42%, 100% 0%, 100% 100%, 0% 58%);
+  transform-origin: left center;
+  animation: scan-sweep 1.8s ease-in-out infinite alternate;
+}
+@keyframes scan-sweep {
+  0% { transform: rotate(-16deg) scaleX(0.9); opacity: 0.55; }
+  100% { transform: rotate(18deg) scaleX(1.1); opacity: 0.95; }
+}
+
+/* SPARK welding arc & sparks */
+.drone-vfx-weld {
+  position: absolute;
+  right: -12px;
+  top: 46px;
+  width: 44px;
+  height: 44px;
+  z-index: 3;
+}
+.drone-vfx-weld::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 15%, #fde047 45%, rgb(245 158 11 / 0) 75%);
+  animation: weld-flash 550ms ease-in-out infinite alternate;
+}
+@keyframes weld-flash {
+  0% { transform: scale(0.6); opacity: 0.4; }
+  100% { transform: scale(1.4); opacity: 1; }
+}
+.weld-spark {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fef08a;
+  box-shadow: 0 0 8px #f59e0b;
+  animation: spark-fly 650ms ease-out infinite;
+}
+.weld-spark.s1 { --sx: 26px; --sy: -22px; animation-delay: 0s; }
+.weld-spark.s2 { --sx: 32px; --sy: 8px; animation-delay: 0.16s; }
+.weld-spark.s3 { --sx: 18px; --sy: 24px; animation-delay: 0.32s; }
+.weld-spark.s4 { --sx: -12px; --sy: -24px; animation-delay: 0.48s; }
+@keyframes spark-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0.2); opacity: 0; }
+}
+
+/* PATCH O2 clean frost mist */
+.drone-vfx-frost {
+  position: absolute;
+  right: -20px;
+  top: 30px;
+  width: 58px;
+  height: 58px;
+  z-index: 3;
+}
+.frost-puff {
+  position: absolute;
+  left: 4px;
+  top: 20px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(167 243 208 / 0.85), rgb(56 189 248 / 0.25) 65%, transparent 100%);
+  animation: frost-billow 1.2s ease-out infinite;
+}
+.frost-puff.p1 { animation-delay: 0s; --fx: 32px; --fy: -16px; }
+.frost-puff.p2 { animation-delay: 0.4s; --fx: 40px; --fy: 4px; }
+.frost-puff.p3 { animation-delay: 0.8s; --fx: 28px; --fy: 18px; }
+@keyframes frost-billow {
+  0% { transform: translate(0, 0) scale(0.45); opacity: 0.9; }
+  100% { transform: translate(var(--fx), var(--fy)) scale(1.7); opacity: 0; }
+}
+
+.drone-tag {
+  margin-top: -4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ecfeff;
+  background: rgb(2 12 27 / 0.82);
+  border: 1px solid rgb(103 232 249 / 0.55);
+  box-shadow: 0 0 12px rgb(34 211 238 / 0.35);
+  white-space: nowrap;
+}
+.drone-tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px #34d399;
+  animation: led-blink 1.4s ease-in-out infinite alternate;
+}
+
+/* ---------------- Cabin ---------------- */
+.cabin-light {
+  fill: #a5f3fc;
+  filter: drop-shadow(0 0 8px #22d3ee) drop-shadow(0 0 2px #fff);
+}
+.amber-light {
+  fill: #fbbf24;
+  filter: drop-shadow(0 0 5px #f59e0b);
+  animation: amber-breathe 3s ease-in-out infinite;
+}
+@keyframes amber-breathe {
+  50% { opacity: 0.55; }
+}
+
+/* ---------------- Holograms on the glass ---------------- */
+.holo {
+  @apply rounded-lg;
+  color: #e0f2fe;
+  /* No backdrop-filter: over moving space it re-blurred every frame; lighter tint reveals more space. */
+  background: linear-gradient(140deg, rgb(8 51 68 / 0.56), rgb(2 12 27 / 0.74));
+  border: 1px solid rgb(103 232 249 / 0.62);
+  box-shadow: 0 0 22px rgb(34 211 238 / 0.28), inset 0 0 22px rgb(34 211 238 / 0.14);
+}
+.holo:not(.absolute) {
+  position: relative; /* anchor for the corner brackets; absolute holograms already are */
+}
+.holo::before,
+.holo::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #67e8f9;
+  pointer-events: none;
+}
+.holo::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+.holo::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+.holo-left { transform: perspective(900px) rotateY(16deg); transform-origin: left center; }
+.holo-right { transform: perspective(900px) rotateY(-16deg); transform-origin: right center; }
+.holo-ok { border-color: rgb(110 231 183 / 0.8); box-shadow: 0 0 24px rgb(52 211 153 / 0.35), inset 0 0 22px rgb(52 211 153 / 0.15); }
+@keyframes holo-flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.86; }
+  98% { opacity: 1; }
+  99% { opacity: 0.92; }
+}
+.holo-label {
+  @apply text-[11px] font-semibold uppercase tracking-widest text-cyan-200;
+}
+.holo-glow {
+  color: #cffafe;
+  text-shadow: 0 0 10px rgb(34 211 238 / 0.85);
+}
+
+/* Panoramic window glass reflections, corner frost, and ambient traffic */
+.canopy-glass-sheen {
+  animation: canopy-sheen-sweep 14s ease-in-out infinite;
+}
+@keyframes canopy-sheen-sweep {
+  0%, 62%, 100% { transform: translateX(0); opacity: 0; }
+  70% { opacity: 0.85; }
+  92% { transform: translateX(1920px); opacity: 0; }
+}
+.window-frost {
+  opacity: 0.42;
+  filter: drop-shadow(0 0 4px #bae6fd);
+  animation: frost-twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes frost-twinkle {
+  from { opacity: 0.28; }
+  to { opacity: 0.62; }
+}
+.ambient-shuttle {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  width: 78px;
+  height: auto;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgb(56 189 248 / 0.6));
+  animation: ambient-shuttle-glide 38s linear -18s infinite;
+}
+@keyframes ambient-shuttle-glide {
+  0% { transform: translate3d(1520px, 16px, 0) scale(0.7); opacity: 0; }
+  6% { opacity: 0.65; }
+  92% { opacity: 0.6; }
+  100% { transform: translate3d(-120px, -18px, 0) scale(0.85); opacity: 0; }
+}
+
+/* Animated multi-ring flight HUD reticle */
+.reticle * {
+  fill: none;
+  stroke: rgb(103 232 249 / 0.78);
+  stroke-width: 1.5;
+}
+.reticle-ring-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke: rgb(56 189 248 / 0.65);
+  animation: reticle-orbit 22s linear infinite;
+}
+.reticle-ring-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke: rgb(253 224 71 / 0.58);
+  animation: reticle-orbit 14s linear infinite reverse;
+}
+.reticle-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke: #a5f3fc;
+  animation: reticle-pulse 2.6s ease-in-out infinite alternate;
+}
+.reticle-dot {
+  fill: #fde68a;
+  stroke: none;
+}
+@keyframes reticle-orbit {
+  to { rotate: 360deg; }
+}
+@keyframes reticle-pulse {
+  from { scale: 0.9; opacity: 0.65; }
+  to { scale: 1.12; opacity: 1; }
+}
+.is-running .reticle-ring-outer { animation-duration: 5s; }
+.is-running .reticle-ring-inner { animation-duration: 3s; }
+
+/* Clock live telemetry bar */
+.clock-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: led-blink 1.8s ease-in-out infinite alternate;
+}
+.clock-bar-fill {
+  background: linear-gradient(90deg, #38bdf8, #34d399, #fde047);
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 8px rgb(56 189 248 / 0.7);
+}
+
+/* ---------------- Dashboard ---------------- */
+.console-panel {
+  @apply rounded-xl p-3;
+  background: linear-gradient(180deg, #232a37, #141923);
+  border: 1px solid #343e51;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -8px 16px rgb(0 0 0 / 0.4), 0 8px 18px rgb(0 0 0 / 0.6);
+}
+.console-label {
+  @apply mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300;
+}
+
+/* Hardware keys */
+.hw-key {
+  @apply flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-100;
+  background: linear-gradient(180deg, #2e3749, #1b2130);
+  border: 1px solid #435069;
+  box-shadow: 0 3px 0 #090c12, inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition: transform 80ms, box-shadow 80ms, background 200ms;
+}
+.hw-key:not(:disabled):hover { border-color: #67e8f9; }
+.hw-key:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #090c12; }
+.hw-key:disabled { @apply cursor-not-allowed opacity-50; }
+.hw-key-on {
+  background: linear-gradient(180deg, #155e75, #0e3446);
+  border-color: #67e8f9;
+  box-shadow: 0 3px 0 #090c12, 0 0 12px rgb(34 211 238 / 0.5);
+}
+.hw-key:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+
+/* LEDs (always paired with text or an icon) */
+.led {
+  @apply inline-block h-2.5 w-2.5 shrink-0 rounded-full;
+  background: #1f2937;
+  box-shadow: inset 0 0 2px rgb(0 0 0 / 0.8);
+}
+.led-green { background: #34d399; box-shadow: 0 0 6px #34d399; }
+.led-red { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.led-amber { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+.led-cyan { background: #22d3ee; box-shadow: 0 0 6px #22d3ee; }
+.led-off { background: #1f2937; }
+.led-blink { animation: led-blink 1.5s ease-in-out infinite alternate; }
+@keyframes led-blink {
+  from { opacity: 1; }
+  to { opacity: 0.42; }
+}
+
+/* Embedded main screen */
+.crt {
+  @apply flex rounded-2xl p-2;
+  background: linear-gradient(180deg, #10141d, #05070c);
+  border: 2px solid #2b3445;
+  box-shadow: 0 0 0 3px #0a0d13, 0 0 26px rgb(34 211 238 / 0.15);
+}
+.crt-inner {
+  @apply relative flex-1 overflow-auto rounded-lg px-3 py-2;
+  background: radial-gradient(ellipse at center, #062236 0%, #020b14 100%);
+  box-shadow: inset 0 0 40px rgb(34 211 238 / 0.2);
+}
+.crt-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+}
+.screen-title {
+  @apply mb-1 text-xs font-semibold uppercase tracking-widest text-cyan-200;
+  text-shadow: 0 0 8px rgb(34 211 238 / 0.6);
+}
+
+/* Amber LCD */
+.lcd {
+  @apply rounded-md p-2 font-mono text-xs leading-snug;
+  color: #fde68a;
+  background: linear-gradient(180deg, #1c1404, #120d02);
+  border: 1px solid #4a3a12;
+  box-shadow: inset 0 0 12px rgb(0 0 0 / 0.8);
+  text-shadow: 0 0 6px rgb(251 191 36 / 0.5);
+}
+
+/* Big run button */
+.btn-primary {
+  @apply rounded-xl px-4 py-2.5 text-lg font-extrabold tracking-wide text-slate-950;
+  background: radial-gradient(circle at 50% 30%, #fde68a, #f59e0b);
+  box-shadow: 0 5px 0 #92400e, 0 0 18px rgb(245 158 11 / 0.45);
+}
+.btn-primary:not(:disabled):active { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
+.btn-primary:disabled {
+  @apply cursor-not-allowed text-slate-400;
+  background: #374151;
+  box-shadow: 0 5px 0 #1f2937;
+}
+
+/* Launch lever */
+.btn-launch {
+  @apply flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-base font-bold;
+  color: #ecfdf5;
+  background: linear-gradient(180deg, #14532d, #0b3a20);
+  border: 1px solid #34d399;
+  box-shadow: 0 0 16px rgb(52 211 153 / 0.4);
+}
+.btn-launch:disabled {
+  @apply cursor-not-allowed text-slate-400;
+  background: #1f2937;
+  border-color: #374151;
+  box-shadow: none;
+}
+.lever-slot {
+  @apply relative block h-14 w-4 rounded-full;
+  background: #05070c;
+  box-shadow: inset 0 0 4px #000;
+}
+.lever-handle {
+  @apply absolute left-1/2 block h-5 w-8 -translate-x-1/2 rounded-md;
+  bottom: 0;
+  background: linear-gradient(180deg, #e2e8f0, #64748b);
+  box-shadow: 0 2px 4px #000;
+  transition: bottom 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn-launch:not(:disabled) .lever-handle { background: linear-gradient(180deg, #6ee7b7, #059669); }
+.btn-launch:not(:disabled):hover .lever-handle { bottom: 12px; }
+.lever-up .lever-handle { bottom: 36px; }
+
+/* Reset with a hazard-striped rim */
+.btn-reset {
+  @apply rounded-md px-3 py-2 text-sm font-bold;
+  color: #111827;
+  background: #facc15;
+  border: 3px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #facc15 0 6px, #111827 6px 12px) 3;
+}
+.btn-reset:focus-visible,
+.btn-launch:focus-visible,
+.btn-primary:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+
+/* Gauges — richer animated telemetry dials */
+.gauge-needle { transition: transform 900ms cubic-bezier(0.34, 1.3, 0.64, 1); }
+.gauge-needle-live {
+  animation: needle-micro 2.8s ease-in-out infinite alternate;
+}
+@keyframes needle-micro {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}
+.gauge-inner-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: reticle-orbit 26s linear infinite;
+}
+.gauge-arc-glow {
+  filter: drop-shadow(0 0 5px rgb(56 189 248 / 0.75));
+}
+.gauge-wrap.is-low .gauge-arc-glow {
+  filter: drop-shadow(0 0 6px rgb(248 113 113 / 0.85));
+}
+.gauge-arc-flow {
+  stroke-dasharray: 10 34;
+  animation: gauge-flow 2.4s linear infinite;
+}
+@keyframes gauge-flow {
+  from { stroke-dashoffset: 44; }
+  to { stroke-dashoffset: 0; }
+}
+.gauge-reserve-tick {
+  filter: drop-shadow(0 0 4px #f59e0b);
+  animation: amber-breathe 2.2s ease-in-out infinite;
+}
+.gauge-low-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gauge-warn-ring 1.3s ease-out infinite;
+}
+@keyframes gauge-warn-ring {
+  0% { scale: 0.96; opacity: 0.85; }
+  100% { scale: 1.08; opacity: 0; }
+}
+
+/* Ready-to-launch glowing lever aura */
+.btn-launch-ready {
+  box-shadow: 0 0 24px rgb(52 211 153 / 0.78), inset 0 0 14px rgb(110 231 183 / 0.25);
+}
+@keyframes launch-ready-glow {
+  from { box-shadow: 0 0 14px rgb(52 211 153 / 0.45); }
+  to { box-shadow: 0 0 30px rgb(52 211 153 / 0.9), inset 0 0 16px rgb(110 231 183 / 0.25); }
+}
+
+/* ================= Story states (driven by engine module status) ================= */
+
+/* Power down: dark cabin, rotating red emergency beacons. */
+.emergency {
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, transparent 30%, rgb(10 0 0 / 0.55) 100%);
+  transition: opacity 2.2s ease-out;
+}
+.emergency.is-off { opacity: 0; }
+.beacon {
+  position: absolute;
+  top: -20%;
+  width: 70%;
+  height: 140%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgb(239 68 68 / 0.22) 25deg, transparent 60deg);
+  animation: beacon 4.2s linear infinite;
+}
+.beacon-l { left: -20%; }
+.beacon-r { right: -20%; animation-delay: -2.1s; }
+@keyframes beacon {
+  to { transform: rotate(360deg); }
+}
+.power-off .cabin-light { fill: #3f1d1d; filter: none; }
+.power-off .amber-light { fill: #7f1d1d; }
+.power-off .holo { filter: brightness(0.82); }
+.power-on .cabin-light { animation: lights-on 1.2s ease-out 1; }
+@keyframes lights-on {
+  0% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* Life support down: CO₂ haze drifting in the cabin. */
+.haze {
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 40% at 30% 70%, rgb(190 200 90 / 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 75% 40%, rgb(170 190 80 / 0.13), transparent 70%);
+  animation: haze 14s ease-in-out infinite alternate;
+  transition: opacity 3s ease-out;
+}
+.haze.is-off { opacity: 0; }
+@keyframes haze {
+  to { transform: translateX(40px) scale(1.06); }
+}
+
+/* Attitude down: the view outside tumbles; after calibration it settles. */
+.space-view { transition: transform 2.5s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.tumbling .space-view { animation: tumble 9s ease-in-out infinite; }
+@keyframes tumble {
+  0%, 100% { transform: rotate(-3deg) translateY(6px); }
+  50% { transform: rotate(3deg) translateY(-6px); }
+}
+
+/* ================= NOVA ================= */
+.nova-eye {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgb(14 116 144 / 0.35), rgb(2 6 23 / 0.9) 72%);
+  box-shadow: 0 0 20px var(--eye), inset 0 0 14px var(--eye);
+  animation: eye 2.8s ease-in-out infinite;
+}
+.nova-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--eye);
+  opacity: 0.7;
+  animation: nova-ring-spin 12s linear infinite reverse;
+}
+.nova-core-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: contain;
+  filter: var(--core-filter, none);
+  animation: nova-core-spin 20s linear infinite;
+}
+.nova-speaking {
+  animation: eye-speak 0.75s ease-in-out infinite;
+}
+.nova-speaking .nova-core-img {
+  animation-duration: 7s;
+}
+.nova-calm { --eye: #22d3ee; --core-filter: saturate(1.15); }
+.nova-alert { --eye: #f59e0b; --core-filter: hue-rotate(-145deg) saturate(1.65) brightness(1.1); }
+.nova-good { --eye: #34d399; --core-filter: hue-rotate(-42deg) saturate(1.35) brightness(1.08); }
+.nova-bad { --eye: #ef4444; --core-filter: hue-rotate(152deg) saturate(1.9) brightness(1.05); }
+@keyframes eye {
+  50% { transform: scale(0.94); filter: brightness(1.22); }
+}
+@keyframes eye-speak {
+  0%, 100% { transform: scale(0.96); box-shadow: 0 0 16px var(--eye), inset 0 0 12px var(--eye); }
+  50% { transform: scale(1.05); box-shadow: 0 0 28px var(--eye), inset 0 0 18px var(--eye); }
+}
+@keyframes nova-core-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes nova-ring-spin {
+  to { transform: rotate(360deg); }
+}
+.nova-cursor { animation: led-blink 1.2s ease-in-out infinite alternate; color: #67e8f9; }
+
+/* ================= Banner (mission start / system online) ================= */
+.banner {
+  pointer-events: none;
+  z-index: 20;
+  padding: 14px 0;
+  text-align: center;
+  background: linear-gradient(90deg, transparent, rgb(2 12 27 / 0.92) 18%, rgb(2 12 27 / 0.92) 82%, transparent);
+  border-block: 1px solid var(--band);
+  box-shadow: 0 0 30px var(--band);
+  animation: banner 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.banner-info { --band: rgb(34 211 238 / 0.6); }
+.banner-ok { --band: rgb(52 211 153 / 0.7); }
+.banner-bad { --band: rgb(239 68 68 / 0.8); }
+.banner-title {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: #ecfeff;
+  text-shadow: 0 0 18px var(--band);
+}
+.banner-sub { @apply text-lg font-semibold text-cyan-100; }
+@keyframes banner {
+  0% { clip-path: inset(0 50% 0 50%); opacity: 1; }
+  18% { clip-path: inset(0 0 0 0); }
+  75% { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+/* ================= Mission cards ================= */
+.mission-card {
+  @apply flex flex-col rounded-xl p-3;
+  background: linear-gradient(180deg, #222a38, #121722);
+  border: 1px solid #364055;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 8px 18px rgb(0 0 0 / 0.55);
+  transition: border-color 400ms, box-shadow 400ms, transform 300ms;
+}
+.mission-ready { border-color: #67e8f9; box-shadow: 0 0 18px rgb(34 211 238 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.07); }
+.mission-active { border-color: #fbbf24; box-shadow: 0 0 22px rgb(251 191 36 / 0.4); transform: translateY(-4px); }
+.mission-done { border-color: #34d399; background: linear-gradient(180deg, #13322a, #0d1c18); }
+.mission-locked { opacity: 0.8; }
+.mission-badge { @apply shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold; }
+.mission-ready .mission-badge { @apply border-cyan-300 text-cyan-100; }
+.mission-active .mission-badge { @apply border-amber-300 text-amber-100; }
+.mission-done .mission-badge { @apply border-emerald-300 text-emerald-100; }
+.mission-locked .mission-badge { @apply border-slate-500 text-slate-300; }
+.mission-icon { display: inline-block; }
+.mission-active .mission-icon { animation: pulse-icon 1s ease-in-out infinite; }
+.mission-bot-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgb(14 116 144 / 0.4), rgb(6 12 24 / 0.95));
+  border: 1px solid rgb(103 232 249 / 0.45);
+  box-shadow: 0 0 12px rgb(34 211 238 / 0.28);
+}
+.mission-bot-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.mission-ready .mission-bot-img {
+  animation: bot-idle-float 3s ease-in-out infinite;
+}
+.mission-active .mission-bot-avatar {
+  border-color: #fbbf24;
+  box-shadow: 0 0 16px rgb(251 191 36 / 0.6);
+}
+.mission-active .mission-bot-img {
+  animation: bot-active-bounce 1s ease-in-out infinite;
+}
+.mission-done .mission-bot-avatar {
+  border-color: #34d399;
+  box-shadow: 0 0 14px rgb(52 211 153 / 0.55);
+}
+.mission-locked .mission-bot-avatar {
+  opacity: 0.65;
+  filter: saturate(0.5);
+}
+@keyframes bot-idle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes bot-active-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.08); }
+}
+.mission-btn {
+  @apply rounded-lg px-3 py-2 text-sm font-bold text-slate-950;
+  background: linear-gradient(180deg, #a5f3fc, #22d3ee);
+  box-shadow: 0 3px 0 #0e7490, 0 0 14px rgb(34 211 238 / 0.35);
+  transition: transform 80ms, box-shadow 80ms;
+}
+.mission-btn:not(:disabled):hover { filter: brightness(1.08); }
+.mission-btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #0e7490; }
+.mission-btn:disabled { @apply cursor-not-allowed text-slate-400; background: #334155; box-shadow: none; }
+.mission-btn:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.mission-locked .mission-btn:not(:disabled) { background: linear-gradient(180deg, #94a3b8, #64748b); box-shadow: 0 3px 0 #334155; }
+
+.crew-badge {
+  @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-slate-950;
+  background: radial-gradient(circle at 35% 30%, #ecfeff, #67e8f9);
+  box-shadow: 0 0 10px rgb(34 211 238 / 0.6);
+}
+
+/* ================= Launch: countdown, finale ================= */
+.cd-ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 3px solid rgb(103 232 249 / 0.8);
+  box-shadow: 0 0 30px rgb(34 211 238 / 0.7), inset 0 0 24px rgb(34 211 238 / 0.4);
+  opacity: 0;
+  animation: cd-ring-expand 0.85s ease-out both;
+}
+.cd-ring-3 { animation-delay: 0s; }
+.cd-ring-2 { animation-delay: 0.85s; }
+.cd-ring-1 { animation-delay: 1.7s; }
+@keyframes cd-ring-expand {
+  0% { opacity: 0.9; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(4.2); }
+}
+.cd-flare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgb(254 240 138 / 0.65), rgb(56 189 248 / 0.25) 45%, transparent 72%);
+  opacity: 0;
+  animation: cd-flare-burst 1.2s ease-out 2.55s both;
+}
+@keyframes cd-flare-burst {
+  0% { opacity: 0; transform: scale(0.5); }
+  22% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+.cd {
+  position: absolute;
+  font-size: 160px;
+  font-weight: 900;
+  color: #ecfeff;
+  text-shadow: 0 0 40px #22d3ee, 0 0 80px rgb(56 189 248 / 0.6);
+  opacity: 0;
+  animation: cd 0.85s ease-out both;
+}
+.cd-3 { animation-delay: 0s; }
+.cd-2 { animation-delay: 0.85s; }
+.cd-1 { animation-delay: 1.7s; }
+.cd-go { animation-delay: 2.55s; font-size: 90px; letter-spacing: 0.2em; color: #fde68a; text-shadow: 0 0 40px #f59e0b, 0 0 90px rgb(251 191 36 / 0.7); }
+@keyframes cd {
+  0% { opacity: 0; transform: scale(1.6); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+.is-launched .stage { animation: shake-stage 0.12s linear 2.55s 10; }
+@keyframes shake-stage {
+  25% { translate: 2px -1px; }
+  75% { translate: -2px 1px; }
+}
+.finale { background: radial-gradient(ellipse at center, rgb(2 12 27 / 0.82), rgb(0 0 0 / 0.95)); }
+.finale-win { animation: finale-in 1.2s ease-out 3.4s both; }
+.finale-lose { animation: finale-in 1s ease-out 0.6s both; }
+@keyframes finale-in {
+  from { opacity: 0; }
+}
+.finale-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.finale-scrim {
+  background: radial-gradient(ellipse at center, rgb(2 10 24 / 0.52) 0%, rgb(2 6 18 / 0.78) 100%);
+}
+.finale-snow .snow-mote {
+  animation-name: finale-snow-fall;
+}
+@keyframes finale-snow-fall {
+  0% { transform: translate3d(0, -12px, 0) scale(0.75); opacity: 0; }
+  12% { opacity: 0.85; }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(var(--drift, 24px), 105vh, 0) scale(1); opacity: 0; }
+}
+.finale-panel {
+  @apply rounded-2xl p-8;
+  background: linear-gradient(150deg, rgb(6 32 50 / 0.94), rgb(2 10 22 / 0.96));
+  border: 1px solid rgb(103 232 249 / 0.65);
+  box-shadow: 0 0 60px rgb(34 211 238 / 0.3), inset 0 0 36px rgb(52 211 153 / 0.1);
+}
+.finale-star-badge {
+  font-size: 20px;
+  letter-spacing: 0.45em;
+  color: #fde68a;
+  text-shadow: 0 0 14px rgb(251 191 36 / 0.85), 0 0 28px rgb(52 211 153 / 0.45);
+  margin-bottom: 6px;
+}
+.finale-lose .finale-panel { border-color: rgb(248 113 113 / 0.7); box-shadow: 0 0 60px rgb(239 68 68 / 0.35); }
+.family-card {
+  @apply rounded-xl p-4;
+  background: rgb(2 12 27 / 0.74);
+  border: 1px solid rgb(103 232 249 / 0.42);
+  animation: family-in 0.8s ease-out both;
+}
+@keyframes family-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* Task game popup waits for the mission banner */
+.game-backdrop { animation: finale-in 0.45s ease-out 1.7s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .banner,
+  .glass-dim,
+  .beacon,
+  .cosmic-snow,
+  .sleigh-track,
+  .shooting-stars,
+  .warp-lines,
+  .finale-snow,
+  .voyage-meteor,
+  .voyage-shoot,
+  .voyage-ship-other,
+  .voyage-sleigh { display: none; }
+}
+
+/* ================= Story Milestone Cutscenes ================= */
+.story-cutscene-backdrop {
+  background: radial-gradient(ellipse at center, rgb(2 12 27 / 0.78), rgb(0 2 8 / 0.9));
+  animation: finale-in 380ms ease-out both;
+}
+.story-cutscene-card {
+  border: 1px solid rgb(103 232 249 / 0.65);
+  box-shadow: 0 0 60px rgb(34 211 238 / 0.35), 0 24px 60px rgb(0 0 0 / 0.75);
+  animation: story-card-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.story-power .story-cutscene-card { border-color: rgb(251 191 36 / 0.75); box-shadow: 0 0 60px rgb(245 158 11 / 0.35); }
+.story-life .story-cutscene-card { border-color: rgb(52 211 153 / 0.75); box-shadow: 0 0 60px rgb(16 185 129 / 0.35); }
+.story-dock .story-cutscene-card { border-color: rgb(56 189 248 / 0.8); box-shadow: 0 0 60px rgb(56 189 248 / 0.4); }
+@keyframes story-card-in {
+  from { opacity: 0; transform: scale(0.94) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.story-cutscene-img {
+  animation: story-ken-burns 5.5s ease-out forwards;
+  will-change: transform;
+}
+@keyframes story-ken-burns {
+  from { transform: scale(1.02) translate3d(-1%, 0, 0); }
+  to { transform: scale(1.11) translate3d(1.5%, -1%, 0); }
+}
+.story-cutscene-sweep {
+  background: linear-gradient(110deg, transparent 25%, rgb(167 243 208 / 0.16) 48%, rgb(254 240 138 / 0.12) 54%, transparent 72%);
+  animation: story-sweep 2.8s ease-in-out both;
+}
+@keyframes story-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.story-cutscene-vignette {
+  background: linear-gradient(180deg, rgb(2 6 18 / 0.65) 0%, transparent 28%, transparent 52%, rgb(2 6 18 / 0.92) 100%);
+}
+.story-chapter-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fef3c7;
+  background: rgb(2 12 27 / 0.78);
+  border: 1px solid rgb(251 191 36 / 0.65);
+  box-shadow: 0 0 16px rgb(251 191 36 / 0.35);
+}
+.story-cutscene-bar {
+  background: linear-gradient(90deg, #22d3ee, #34d399, #fde047);
+  animation-name: run-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* ================= Cinematic Return Voyage to Earth ================= */
+.voyage-root {
+  --voyage-lead: 3.1s;
+  background: #01030a;
+  isolation: isolate;
+  animation: finale-in 1s ease-out var(--voyage-lead) both;
+}
+.voyage-root.is-replay {
+  --voyage-lead: 0s;
+  animation: finale-in 0.55s ease-out both;
+}
+
+.voyage-aurora-bg {
+  position: absolute;
+  inset: -8% -10%;
+  width: 120%;
+  height: 116%;
+  object-fit: cover;
+  opacity: 0.85;
+  animation: voyage-bg-drift 18s linear var(--voyage-lead) infinite alternate;
+  will-change: transform;
+}
+@keyframes voyage-bg-drift {
+  from { transform: scale(1.04) translate3d(2%, 0, 0); }
+  to { transform: scale(1.1) translate3d(-4%, -1.5%, 0); }
+}
+
+.voyage-stars {
+  background-image:
+    radial-gradient(1.2px 1.2px at 10% 18%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 24% 64%, #bae6fd 99%, transparent),
+    radial-gradient(1px 1px at 38% 30%, #fff 99%, transparent),
+    radial-gradient(1.8px 1.8px at 52% 76%, #fef08a 99%, transparent),
+    radial-gradient(1px 1px at 66% 22%, #e0f2fe 99%, transparent),
+    radial-gradient(1.5px 1.5px at 78% 58%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 88% 36%, #a7f3d0 99%, transparent),
+    radial-gradient(1px 1px at 94% 82%, #fff 99%, transparent);
+}
+.voyage-stars-far {
+  background-size: 560px 420px;
+  right: -560px;
+  opacity: 0.72;
+  will-change: transform;
+  animation: voyage-star-scroll 22s linear infinite;
+}
+.voyage-stars-near {
+  background-size: 380px 300px;
+  background-position: 80px 40px;
+  right: -380px;
+  opacity: 0.92;
+  will-change: transform;
+  animation: voyage-star-scroll-near 9s linear infinite;
+}
+@keyframes voyage-star-scroll {
+  to { transform: translate3d(-560px, 0, 0); }
+}
+@keyframes voyage-star-scroll-near {
+  to { transform: translate3d(-380px, 0, 0); }
+}
+
+/* Shooting stars streaking across the voyage sky */
+.voyage-shoot {
+  position: absolute;
+  width: 150px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(125 211 252 / 0.85), #fef9c3);
+  box-shadow: 0 0 12px rgb(253 224 71 / 0.85);
+  opacity: 0;
+}
+.vs-1 { top: 18%; left: 68%; animation: v-shoot 5.5s ease-out calc(var(--voyage-lead) + 0.6s) infinite; }
+.vs-2 { top: 28%; left: 32%; animation: v-shoot 6.8s ease-out calc(var(--voyage-lead) + 2.4s) infinite; }
+.vs-3 { top: 64%; left: 72%; animation: v-shoot 7.2s ease-out calc(var(--voyage-lead) + 4.1s) infinite; }
+.vs-4 { top: 14%; left: 48%; animation: v-shoot 6.2s ease-out calc(var(--voyage-lead) + 5.8s) infinite; }
+.vs-5 { top: 44%; left: 82%; animation: v-shoot 7.8s ease-out calc(var(--voyage-lead) + 7.5s) infinite; }
+.vs-6 { top: 72%; left: 42%; animation: v-shoot 6.4s ease-out calc(var(--voyage-lead) + 9.4s) infinite; }
+@keyframes v-shoot {
+  0%, 72%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(158deg) scaleX(0.35); }
+  78% { opacity: 1; }
+  90% { opacity: 0; transform: translate3d(-340px, 130px, 0) rotate(158deg) scaleX(1.3); }
+}
+
+/* Growing rotating 3D Christmas Earth on the right horizon */
+.voyage-earth-wrap {
+  position: absolute;
+  right: -6vw;
+  top: 50%;
+  width: min(44vw, 560px);
+  height: min(44vw, 560px);
+  transform: translateY(-50%) scale(0.62);
+  animation: voyage-earth-approach 46s cubic-bezier(0.22, 0.65, 0.3, 1) var(--voyage-lead) forwards;
+  will-change: transform;
+}
+@keyframes voyage-earth-approach {
+  0% { transform: translateY(-50%) translateX(8vw) scale(0.58); }
+  100% { transform: translateY(-50%) translateX(-2vw) scale(1.18); }
+}
+.voyage-earth-globe {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #04122b;
+  box-shadow:
+    0 0 36px 10px rgb(56 189 248 / 0.55),
+    0 0 110px 34px rgb(52 211 153 / 0.25),
+    0 0 200px 60px rgb(34 211 238 / 0.14);
+}
+.voyage-earth-aurora {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 58% 18% at 48% 8%, rgb(52 211 153 / 0.58), rgb(56 189 248 / 0.22) 55%, transparent 82%),
+    radial-gradient(ellipse 36% 12% at 54% 12%, rgb(253 224 71 / 0.28), transparent 78%);
+  animation: earth-aurora 5s ease-in-out infinite alternate;
+}
+.voyage-earth-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset -18px -10px 44px rgb(2 6 23 / 0.78), inset 14px 8px 30px rgb(125 211 252 / 0.55);
+}
+
+/* Other passing spaceships in orbital traffic */
+.voyage-ship-other {
+  position: absolute;
+  will-change: transform;
+}
+.voyage-freighter {
+  top: 17%;
+  left: 0;
+  width: clamp(190px, 21vw, 310px);
+  opacity: 0;
+  filter: drop-shadow(0 0 16px rgb(56 189 248 / 0.4));
+  animation: freighter-pass 22s linear calc(var(--voyage-lead) + 0.5s) infinite;
+}
+@keyframes freighter-pass {
+  0% { transform: translate3d(106vw, 0, 0) scale(0.88); opacity: 0; }
+  8% { opacity: 0.92; }
+  90% { opacity: 0.88; }
+  100% { transform: translate3d(-34vw, 24px, 0) scale(0.95); opacity: 0; }
+}
+.freighter-beacon {
+  position: absolute;
+  top: 26%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: led-blink 1.5s ease-in-out infinite alternate;
+}
+.freighter-beacon.b-red { left: 42%; background: #f87171; box-shadow: 0 0 10px #ef4444; }
+.freighter-beacon.b-green { left: 28%; background: #34d399; box-shadow: 0 0 10px #10b981; animation-delay: 0.55s; }
+
+.voyage-shuttle {
+  top: 63%;
+  left: 0;
+  width: clamp(120px, 13vw, 195px);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgb(34 211 238 / 0.55));
+  animation: shuttle-pass 15s cubic-bezier(0.3, 0.1, 0.7, 0.9) calc(var(--voyage-lead) + 5.2s) infinite;
+}
+@keyframes shuttle-pass {
+  0% { transform: translate3d(104vw, -22px, 0) scale(0.85); opacity: 0; }
+  10% { opacity: 0.96; }
+  88% { opacity: 0.92; }
+  100% { transform: translate3d(-28vw, 38px, 0) scale(1.1); opacity: 0; }
+}
+.shuttle-trail {
+  position: absolute;
+  right: -54px;
+  top: 40%;
+  width: 74px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(103 232 249 / 0.85), rgb(56 189 248 / 0.25), transparent);
+  filter: blur(3px);
+}
+
+.voyage-sleigh {
+  position: absolute;
+  top: 11%;
+  left: 0;
+  width: clamp(160px, 16vw, 240px);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgb(253 224 71 / 0.65));
+  animation: voyage-sleigh-fly 13s ease-in-out calc(var(--voyage-lead) + 2.2s) forwards;
+  will-change: transform;
+}
+@keyframes voyage-sleigh-fly {
+  0% { transform: translate3d(-24vw, 28px, 0) scale(0.82); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate3d(38vw, -12px, 0) scale(0.95); opacity: 0.95; }
+  90% { opacity: 0.85; }
+  100% { transform: translate3d(104vw, 16px, 0) scale(0.75); opacity: 0; }
+}
+
+/* Tumbling space meteors with glowing trails */
+.voyage-meteor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform;
+}
+.meteor-rock-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgb(251 146 60 / 0.55));
+  animation: meteor-tumble 4.8s linear infinite;
+}
+.meteor-tail {
+  position: absolute;
+  left: 44%;
+  top: 26%;
+  width: 210%;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(254 215 170 / 0.78), rgb(251 146 60 / 0.42) 32%, rgb(56 189 248 / 0.16) 68%, transparent);
+  transform-origin: left center;
+  transform: rotate(-18deg);
+  filter: blur(4px);
+}
+@keyframes meteor-tumble {
+  to { transform: rotate(360deg); }
+}
+.voyage-meteor-1 { animation: meteor-pass-1 11s linear calc(var(--voyage-lead) + 1s) infinite; }
+.voyage-meteor-2 { animation: meteor-pass-2 13s linear calc(var(--voyage-lead) + 4.5s) infinite; }
+.voyage-meteor-3 { z-index: 6; animation: meteor-pass-3 15s linear calc(var(--voyage-lead) + 8.5s) infinite; }
+.voyage-meteor-4 { animation: meteor-pass-4 17s linear calc(var(--voyage-lead) + 12.5s) infinite; }
+@keyframes meteor-pass-1 {
+  0% { transform: translate3d(106vw, 14vh, 0) scale(0.8); opacity: 0; }
+  8% { opacity: 0.95; }
+  92% { opacity: 0.9; }
+  100% { transform: translate3d(-16vw, 48vh, 0) scale(1.05); opacity: 0; }
+}
+@keyframes meteor-pass-2 {
+  0% { transform: translate3d(94vw, 4vh, 0) scale(0.7); opacity: 0; }
+  10% { opacity: 0.85; }
+  90% { opacity: 0.8; }
+  100% { transform: translate3d(-12vw, 34vh, 0) scale(0.95); opacity: 0; }
+}
+@keyframes meteor-pass-3 {
+  0% { transform: translate3d(108vw, 48vh, 0) scale(0.95); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.95; }
+  100% { transform: translate3d(-20vw, 82vh, 0) scale(1.25); opacity: 0; }
+}
+@keyframes meteor-pass-4 {
+  0% { transform: translate3d(88vw, 24vh, 0) scale(0.75); opacity: 0; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.85; }
+  100% { transform: translate3d(-14vw, 58vh, 0) scale(1); opacity: 0; }
+}
+
+/* HERO SPACESHIP: Aurora-26 gliding heroically toward Earth */
+.voyage-hero-track {
+  position: absolute;
+  left: 0;
+  top: 46%;
+  z-index: 5;
+  width: clamp(240px, 28vw, 420px);
+  opacity: 0;
+  animation: hero-journey 46s cubic-bezier(0.28, 0.55, 0.42, 0.96) var(--voyage-lead) forwards;
+  will-change: transform, opacity;
+}
+@keyframes hero-journey {
+  0% { transform: translate3d(-32vw, 8vh, 0) scale(0.78) rotate(-4deg); opacity: 0; }
+  7% { opacity: 1; }
+  28% { transform: translate3d(18vw, -2vh, 0) scale(1.02) rotate(1deg); opacity: 1; }
+  58% { transform: translate3d(42vw, -5vh, 0) scale(1.06) rotate(-1.5deg); opacity: 1; }
+  84% { transform: translate3d(66vw, -2vh, 0) scale(0.68) rotate(3deg); opacity: 1; }
+  100% { transform: translate3d(79vw, 1vh, 0) scale(0.32) rotate(5deg); opacity: 0; }
+}
+.voyage-hero-bank {
+  position: relative;
+  width: 100%;
+  animation: hero-bank 3.4s ease-in-out infinite;
+}
+@keyframes hero-bank {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-9px) rotate(1.6deg); }
+}
+.hero-ship-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(56 189 248 / 0.55)) drop-shadow(0 8px 24px rgb(0 0 0 / 0.75));
+}
+.hero-plume {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(270deg, #ffffff 0%, #67e8f9 22%, #38bdf8 50%, rgb(251 191 36 / 0.45) 75%, transparent 100%);
+  transform-origin: right center;
+  animation: plume-flicker 420ms ease-in-out infinite alternate;
+}
+.hero-plume-main {
+  left: -26%;
+  top: 43%;
+  width: 40%;
+  height: 15%;
+  z-index: 3;
+}
+.hero-plume-upper {
+  left: -14%;
+  top: 26%;
+  width: 34%;
+  height: 11%;
+  z-index: 1;
+  animation-delay: -70ms;
+}
+@keyframes plume-flicker {
+  from { transform: scaleX(0.86) scaleY(0.92); opacity: 0.82; }
+  to { transform: scaleX(1.18) scaleY(1.08); opacity: 1; }
+}
+.hero-sparks {
+  position: absolute;
+  left: -10%;
+  top: 42%;
+  width: 30%;
+  height: 22%;
+  z-index: 3;
+}
+.thruster-spark {
+  position: absolute;
+  right: 12%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fef9c3;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: thruster-spark-fly 550ms ease-out infinite;
+}
+.thruster-spark.ts1 { --ty: -12px; animation-delay: 0s; }
+.thruster-spark.ts2 { --ty: 10px; animation-delay: 0.18s; }
+.thruster-spark.ts3 { --ty: -2px; animation-delay: 0.36s; }
+@keyframes thruster-spark-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-90px, var(--ty)) scale(0.2); opacity: 0; }
+}
+
+/* Smooth fade-in for the arrival panorama */
+.voyage-arrival-backdrop {
+  opacity: 1;
+  animation: finale-in 700ms ease-out both;
+}
+
+/* Cinematic HUD letterbox bars & live crew radio cards */
+.voyage-topbar {
+  background: linear-gradient(180deg, rgb(2 6 18 / 0.92) 0%, rgb(2 6 18 / 0.65) 75%, transparent 100%);
+  border-bottom: 1px solid rgb(103 232 249 / 0.25);
+}
+.voyage-bottombar {
+  background: linear-gradient(0deg, rgb(2 6 18 / 0.95) 0%, rgb(2 6 18 / 0.72) 78%, transparent 100%);
+  border-top: 1px solid rgb(103 232 249 / 0.25);
+}
+.voyage-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+  animation: led-blink 1.6s ease-in-out infinite alternate;
+}
+.voyage-progress-fill {
+  background: linear-gradient(90deg, #38bdf8, #34d399, #fde047);
+  animation: run-bar 14.5s linear var(--voyage-lead) both;
+}
+.voyage-radio-card {
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: linear-gradient(145deg, rgb(6 34 52 / 0.9), rgb(2 12 27 / 0.95));
+  border: 1px solid rgb(103 232 249 / 0.45);
+  box-shadow: 0 0 22px rgb(34 211 238 / 0.2);
+  animation: radio-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes radio-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.radio-wave {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #f59e0b;
+  animation: pulse-icon 1.1s ease-in-out infinite;
+}
+
+/* Descending capsule parachute on snowy arrival */
+.landing-parachute {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  width: 96px;
+  height: 112px;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 12px rgb(253 224 71 / 0.4));
+  animation: parachute-drift 7s ease-in-out infinite alternate;
+}
+@keyframes parachute-drift {
+  0% { transform: translate3d(-12px, -8px, 0) rotate(-6deg); }
+  100% { transform: translate3d(14px, 12px, 0) rotate(6deg); }
+}
+
+/* ================= Animated Return-Voyage Astronauts & Speech Bubbles ================= */
+.voyage-speech-slot {
+  animation: speech-slot-in 700ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+@keyframes speech-slot-in {
+  0% { opacity: 0; transform: translateY(24px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.voyage-speech-bubble {
+  border-radius: 16px;
+  padding: 11px 14px;
+  background: linear-gradient(150deg, rgb(6 34 54 / 0.95), rgb(2 12 27 / 0.98));
+  border: 1.5px solid color-mix(in srgb, var(--bubble-accent, #38bdf8) 72%, transparent);
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--bubble-accent, #38bdf8) 26%, transparent),
+    0 10px 24px rgb(0 0 0 / 0.55);
+}
+/* Downward speech bubble pointer tail pointing straight at the animated astronaut */
+.voyage-speech-bubble::before,
+.voyage-speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+}
+.voyage-speech-bubble::before {
+  bottom: -11px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 11px solid color-mix(in srgb, var(--bubble-accent, #38bdf8) 72%, transparent);
+}
+.voyage-speech-bubble::after {
+  bottom: -9px;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 9px solid rgb(3 15 32 / 0.96);
+}
+
+/* Final festive greeting card (tree, Santa sleigh, gifts) — kept filter-free on animated nodes for rock-solid text compositing */
+.finale-greeting-card {
+  background: linear-gradient(145deg, rgb(6 38 58 / 0.94), rgb(4 16 34 / 0.97));
+  border: 1.5px solid rgb(253 224 71 / 0.55);
+  box-shadow:
+    0 0 32px rgb(251 191 36 / 0.18),
+    inset 0 0 28px rgb(52 211 153 / 0.12);
+}
+.finale-card-santa {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 200px;
+  height: auto;
+  opacity: 0.42;
+}
+.finale-card-tree {
+  animation: holo-tree-float 4.2s ease-in-out infinite;
+}
+.finale-card-spark {
+  animation: drone-hover 3.6s ease-in-out infinite;
+}
+.finale-wish-title {
+  text-shadow: 0 0 16px rgb(251 191 36 / 0.78), 0 0 28px rgb(52 211 153 / 0.42);
+}
+.finale-ornament-bob {
+  display: inline-block;
+}
+
+/* Final celebration row: animated astronaut on the left, speech bubble on the right */
+.family-speech-row {
+  animation: family-in 0.7s ease-out both;
+}
+.family-speech-bubble {
+  border-radius: 14px;
+  padding: 11px 14px;
+  background: linear-gradient(150deg, rgb(6 32 52 / 0.88), rgb(2 12 27 / 0.92));
+  border: 1.5px solid color-mix(in srgb, var(--bubble-accent, #38bdf8) 58%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--bubble-accent, #38bdf8) 18%, transparent);
+}
+.family-speech-bubble::before,
+.family-speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+}
+.family-speech-bubble::before {
+  left: -10px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 10px solid color-mix(in srgb, var(--bubble-accent, #38bdf8) 58%, transparent);
+}
+.family-speech-bubble::after {
+  left: -8px;
+  border-top: 6.5px solid transparent;
+  border-bottom: 6.5px solid transparent;
+  border-right: 8.5px solid rgb(5 24 42 / 0.94);
+}
+
+/* Animated astronaut avatar (zero-G float, blink, talking mouth, live voice bars) */
+.voyage-astro-avatar {
+  border-radius: 50%;
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--astro-accent, #38bdf8) 50%, transparent),
+    0 8px 20px rgb(0 0 0 / 0.65);
+}
+.astro-float-group {
+  transform-origin: 50px 54px;
+  animation: astro-bob 3.2s ease-in-out infinite;
+}
+@keyframes astro-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+  50% { transform: translateY(-3.5px) rotate(1.8deg); }
+}
+.cast-eyes-blink {
+  transform-origin: 50px 46.5px;
+  animation: portrait-blink 4.2s ease-in-out infinite;
+}
+@keyframes portrait-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+.cast-mouth-talk {
+  transform-origin: 50px 58px;
+  animation: mouth-talk 0.44s ease-in-out infinite alternate;
+}
+@keyframes mouth-talk {
+  from { transform: scaleY(0.75); }
+  to { transform: scaleY(1.3); }
+}
+.cast-voice-bars {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgb(2 6 23 / 0.88);
+  border: 1px solid color-mix(in srgb, var(--astro-accent, #38bdf8) 70%, transparent);
+}
+.cast-voice-bars span {
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--astro-accent, #38bdf8);
+  animation: voice-eq 0.55s ease-in-out infinite alternate;
+}
+.cast-voice-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
+.cast-voice-bars span:nth-child(2) { height: 10px; animation-delay: 0.16s; }
+.cast-voice-bars span:nth-child(3) { height: 6px; animation-delay: 0.32s; }
+@keyframes voice-eq {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1.15); }
+}
+
+/* ================= Pre-Mission Dialogue Stage & Synced Scene FX ================= */
+.dlg-stage-backdrop {
+  background: radial-gradient(ellipse at center, rgb(2 12 27 / 0.82), rgb(0 3 10 / 0.94));
+  animation: finale-in 260ms ease-out both;
+}
+.dlg-scene-alarm-cold {
+  animation: finale-in 260ms ease-out both, dlg-alarm-pulse 1.3s ease-in-out infinite;
+}
+@keyframes dlg-alarm-pulse {
+  0%, 100% { box-shadow: inset 0 0 70px rgb(239 68 68 / 0.16); }
+  50% { box-shadow: inset 0 0 130px rgb(239 68 68 / 0.5); }
+}
+.dlg-stage-panel {
+  background: linear-gradient(155deg, rgb(7 32 52 / 0.94), rgb(2 10 22 / 0.97));
+  border: 1px solid rgb(103 232 249 / 0.6);
+  box-shadow: 0 0 60px rgb(34 211 238 / 0.28), inset 0 0 36px rgb(34 211 238 / 0.08);
+}
+.dlg-scene-alarm-cold .dlg-stage-panel {
+  border-color: rgb(248 113 113 / 0.75);
+  box-shadow: 0 0 60px rgb(239 68 68 / 0.35);
+}
+.dlg-scene-power-medal .dlg-stage-panel,
+.dlg-scene-north-star .dlg-stage-panel {
+  border-color: rgb(253 224 71 / 0.72);
+  box-shadow: 0 0 60px rgb(251 191 36 / 0.32);
+}
+
+.dlg-speech-card {
+  background: linear-gradient(150deg, rgb(6 34 54 / 0.92), rgb(2 12 27 / 0.96));
+  border: 1.5px solid color-mix(in srgb, var(--bubble-accent, #38bdf8) 72%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--bubble-accent, #38bdf8) 24%, transparent);
+}
+.dlg-speech-pop {
+  animation: speech-pop 340ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+@keyframes speech-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dlg-cast-slot,
+.voyage-cast-col {
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease, filter 300ms ease;
+}
+.dlg-cast-slot.is-speaking,
+.voyage-cast-col.is-speaking {
+  transform: translateY(-6px) scale(1.06);
+  opacity: 1;
+  filter: none;
+  z-index: 3;
+}
+.dlg-cast-slot.is-dimmed,
+.voyage-cast-col.is-dimmed {
+  transform: translateY(4px) scale(0.92);
+  opacity: 0.45;
+  filter: saturate(0.45) brightness(0.75);
+}
+
+.dlg-bot-cameo {
+  animation: drone-enter 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dlg-bot-cameo img {
+  filter: drop-shadow(0 0 14px rgb(34 211 238 / 0.6));
+  animation: drone-hover 2.4s ease-in-out infinite;
+}
+
+.dlg-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #334155;
+  transition: width 240ms, background-color 240ms;
+}
+.dlg-step-dot.is-done { background: #34d399; }
+.dlg-step-dot.is-now { width: 22px; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+
+/* Animated FX pills */
+.dlg-fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #e0f2fe;
+  background: rgb(2 12 27 / 0.85);
+  border: 1px solid rgb(103 232 249 / 0.5);
+}
+.dlg-fx-pill.is-danger { color: #fecaca; border-color: rgb(248 113 113 / 0.75); background: rgb(69 10 10 / 0.78); }
+.dlg-fx-pill.is-gold { color: #fef3c7; border-color: rgb(253 224 71 / 0.78); background: rgb(66 32 6 / 0.7); box-shadow: 0 0 16px rgb(251 191 36 / 0.3); }
+.dlg-fx-pill.is-amber { color: #fde68a; border-color: rgb(251 191 36 / 0.68); }
+.dlg-fx-pill.is-emerald { color: #a7f3d0; border-color: rgb(52 211 153 / 0.7); }
+.dlg-fx-pill.is-cyan { color: #bae6fd; border-color: rgb(56 189 248 / 0.7); }
+.dlg-fx-pill.is-reentry { color: #fed7aa; border-color: rgb(251 146 60 / 0.8); background: rgb(124 45 18 / 0.76); box-shadow: 0 0 16px rgb(249 115 22 / 0.45); }
+.dlg-fx-pill.is-gag { color: #f5d0fe; border-color: rgb(232 121 249 / 0.75); background: rgb(74 4 78 / 0.72); animation: shake 0.5s ease-in-out 1; }
+
+.dlg-fx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: led-blink 1.2s ease-in-out infinite alternate;
+}
+.dlg-fx-spin { display: inline-block; animation: spin 5s linear infinite; }
+.dlg-fx-star { display: inline-block; color: #fde047; animation: pulse-icon 1s ease-in-out infinite; }
+.dlg-o2-track { display: inline-block; width: 46px; height: 6px; border-radius: 999px; overflow: hidden; background: #1e293b; }
+.dlg-o2-bar { display: block; height: 100%; background: linear-gradient(90deg, #ef4444, #fbbf24); animation: dlg-o2-drop 2s ease-in-out infinite alternate; }
+@keyframes dlg-o2-drop { from { width: 78%; } to { width: 24%; } }
+
+.dlg-mini-gauge { position: relative; display: inline-block; width: 46px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+.dlg-mini-zone { position: absolute; left: 36%; width: 28%; inset-block: 0; background: #34d399; }
+.dlg-mini-needle { position: absolute; top: 0; bottom: 0; width: 3px; background: #fef08a; animation: mini-needle-sweep 1.4s ease-in-out infinite alternate; }
+@keyframes mini-needle-sweep { from { left: 6%; } to { left: 88%; } }
+
+/* ================= On-Cue Santa Sleigh Flyby & Re-entry Glow in ReturnVoyage ================= */
+.voyage-santa-cue {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  z-index: 8;
+  width: clamp(440px, 54vw, 740px);
+  pointer-events: none;
+  animation: santa-hero-sweep 5.5s cubic-bezier(0.25, 0.55, 0.45, 0.95) forwards;
+  will-change: transform, opacity;
+}
+.santa-cue-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 26px rgb(253 224 71 / 0.9)) drop-shadow(0 0 48px rgb(56 189 248 / 0.7));
+  animation: sleigh-bob 1.8s ease-in-out infinite;
+}
+.santa-stardust-ribbon {
+  position: absolute;
+  right: 76%;
+  top: 46%;
+  width: 96vw;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(270deg, rgb(254 240 138 / 0.92), rgb(56 189 248 / 0.58) 36%, rgb(52 211 153 / 0.28) 68%, transparent 100%);
+  filter: blur(6px);
+}
+@keyframes santa-hero-sweep {
+  0% { transform: translate3d(-56vw, 8vh, 0) scale(0.92) rotate(-5deg); opacity: 0; }
+  12% { opacity: 1; }
+  52% { transform: translate3d(24vw, -3vh, 0) scale(1.14) rotate(-1deg); opacity: 1; }
+  88% { opacity: 0.96; }
+  100% { transform: translate3d(114vw, -10vh, 0) scale(0.9) rotate(3deg); opacity: 0; }
+}
+
+.voyage-reentry-glow {
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 88% 82% at 50% 50%, transparent 48%, rgb(251 146 60 / 0.34) 82%, rgb(239 68 68 / 0.62) 100%);
+  transition: opacity 700ms ease-out;
+}
+.voyage-cue-reentry-prep .voyage-reentry-glow {
+  opacity: 1;
+  animation: reentry-prep-pulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes reentry-prep-pulse {
+  from { opacity: 0.62; }
+  to { opacity: 1; }
+}
+
+/* ================= Capsule Earth Spaceport Landing & Reunion (Phase 2 of ReturnVoyage) ================= */
+.landing-scene {
+  background: #020816;
+  animation: finale-in 420ms ease-out both;
+}
+.landing-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.54;
+}
+.landing-sky-scrim {
+  background: linear-gradient(180deg, rgb(1 5 16 / 0.88) 0%, rgb(2 12 28 / 0.56) 46%, rgb(2 10 22 / 0.72) 100%);
+}
+.landing-stage-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+  animation: led-blink 1.4s ease-in-out infinite alternate;
+}
+.landing-stage-dot.is-chute {
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+.landing-stage-dot.is-touchdown {
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+}
+.landing-stage-dot.is-reunion {
+  background: #fde047;
+  box-shadow: 0 0 12px #fde047;
+}
+
+.landing-clock-card {
+  background: linear-gradient(145deg, rgb(6 32 52 / 0.94), rgb(2 12 24 / 0.96));
+  border: 1px solid rgb(103 232 249 / 0.55);
+  box-shadow: 0 0 36px rgb(34 211 238 / 0.2), inset 0 0 24px rgb(52 211 153 / 0.08);
+}
+.landing-scene.is-touchdown .landing-clock-card,
+.landing-scene.is-reunion .landing-clock-card {
+  border-color: rgb(52 211 153 / 0.78);
+  box-shadow: 0 0 42px rgb(52 211 153 / 0.28), inset 0 0 24px rgb(253 224 71 / 0.1);
+}
+.landing-clock-icon {
+  background: rgb(15 23 42 / 0.9);
+  border: 1px solid rgb(251 191 36 / 0.55);
+}
+.landing-clock-icon.is-chute {
+  border-color: rgb(56 189 248 / 0.65);
+}
+.landing-clock-icon.is-touchdown,
+.landing-clock-icon.is-reunion {
+  border-color: rgb(52 211 153 / 0.8);
+  background: rgb(6 78 59 / 0.65);
+}
+.landing-progress-fill {
+  background: linear-gradient(90deg, #fb923c 0%, #38bdf8 38%, #34d399 68%, #fde047 100%);
+  animation: run-bar 12.8s linear forwards;
+}
+
+/* Spaceport ambient animations (radar sweep, beacon, festive lights) */
+.spaceport-radar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: radar-scan 3.4s ease-in-out infinite alternate;
+}
+@keyframes radar-scan {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+.tower-beacon {
+  animation: led-blink 1.3s ease-in-out infinite alternate;
+}
+.spaceport-bulb {
+  animation: garland-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+/* Synchronized 12.8s timeline: Re-entry (0-19%) → Parachutes (19-41%) → Touchdown (41-55%) → Astronauts Reunion (55-100%) */
+.landing-capsule-descent {
+  animation: capsule-descent-full 12.8s cubic-bezier(0.24, 0.1, 0.24, 1) forwards;
+}
+@keyframes capsule-descent-full {
+  0% { transform: translate(-360px, -172px) rotate(-30deg) scale(0.54); }
+  18% { transform: translate(-110px, -58px) rotate(-18deg) scale(0.84); }
+  23% { transform: translate(-52px, -26px) rotate(-6deg) scale(0.92); }
+  34% { transform: translate(-8px, 72px) rotate(3deg) scale(0.98); }
+  42% { transform: translate(0px, 168px) rotate(0deg) scale(1.02); }
+  45% { transform: translate(0px, 182px) rotate(0deg) scale(1.04); }
+  100% { transform: translate(0px, 182px) rotate(0deg) scale(1.04); }
+}
+
+.landing-capsule-sway {
+  transform-origin: 0px -34px;
+  animation: capsule-chute-sway 12.8s ease-in-out forwards;
+}
+@keyframes capsule-chute-sway {
+  0%, 19%, 44%, 100% { transform: rotate(0deg); }
+  27% { transform: rotate(-7deg); }
+  35% { transform: rotate(6deg); }
+  40% { transform: rotate(-2.5deg); }
+}
+
+.landing-plasma {
+  animation: landing-plasma-phase 12.8s ease-out forwards;
+}
+@keyframes landing-plasma-phase {
+  0% { opacity: 0; }
+  4%, 17% { opacity: 1; }
+  22%, 100% { opacity: 0; }
+}
+
+.landing-chutes {
+  transform-origin: 0px 0px;
+  animation: landing-chutes-phase 12.8s ease-out forwards;
+}
+@keyframes landing-chutes-phase {
+  0%, 18% { opacity: 0; transform: translate(0px, -34px) scale(0.15, 0.08); }
+  22% { opacity: 1; transform: translate(0px, -34px) scale(1.08, 1.05); }
+  26%, 44% { opacity: 1; transform: translate(0px, -34px) scale(1, 1); }
+  48% { opacity: 0.52; transform: translate(0px, -12px) scale(0.85, 0.42); }
+  53%, 100% { opacity: 0; transform: translate(0px, 4px) scale(0.6, 0.14); }
+}
+
+.landing-legs {
+  transform-origin: 0px 16px;
+  animation: landing-legs-phase 12.8s ease-out forwards;
+}
+@keyframes landing-legs-phase {
+  0%, 36% { opacity: 0; transform: scaleY(0.2); }
+  41%, 100% { opacity: 1; transform: scaleY(1); }
+}
+
+.landing-retro {
+  transform-origin: 0px 24px;
+  animation: landing-retro-phase 12.8s ease-out forwards;
+}
+@keyframes landing-retro-phase {
+  0%, 38% { opacity: 0; transform: scaleY(0.4); }
+  41%, 45% { opacity: 0.95; transform: scaleY(1.15); }
+  48%, 100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+.capsule-hatch-glow {
+  animation: capsule-hatch-open 12.8s ease-out forwards;
+}
+@keyframes capsule-hatch-open {
+  0%, 50% { opacity: 0; }
+  54%, 100% { opacity: 0.95; }
+}
+
+.landing-pad-glow {
+  animation: pad-pulse 2.2s ease-in-out infinite alternate;
+}
+@keyframes pad-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.touchdown-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: touchdown-ring-phase 12.8s ease-out forwards;
+}
+@keyframes touchdown-ring-phase {
+  0%, 43% { opacity: 0; transform: scale(0.55); }
+  47% { opacity: 0.95; transform: scale(1.02); }
+  56%, 100% { opacity: 0; transform: scale(1.9); }
+}
+
+.snow-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snow-puff-phase 12.8s ease-out forwards;
+}
+@keyframes snow-puff-phase {
+  0%, 43% { opacity: 0; transform: scale(0.3); }
+  47% { opacity: 0.78; transform: scale(1.08); }
+  56%, 100% { opacity: 0; transform: translateY(-10px) scale(1.6); }
+}
+
+.touchdown-sparkles {
+  animation: touchdown-sparkles-phase 12.8s ease-out forwards;
+}
+@keyframes touchdown-sparkles-phase {
+  0%, 44% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  50%, 62% { opacity: 1; transform: translateY(-8px) scale(1.1); }
+  70%, 100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
+
+/* 4 Astronauts emerging from the landed capsule (x=566) and walking across to the cheering crowd (x=866..752) */
+.reunion-astro {
+  opacity: 0;
+}
+.astro-walk-1 { animation: astro-march-1 12.8s ease-in-out forwards; }
+.astro-walk-2 { animation: astro-march-2 12.8s ease-in-out forwards; }
+.astro-walk-3 { animation: astro-march-3 12.8s ease-in-out forwards; }
+.astro-walk-4 { animation: astro-march-4 12.8s ease-in-out forwards; }
+
+@keyframes astro-march-1 {
+  0%, 54% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  57% { opacity: 1; transform: translateX(18px) scale(1); }
+  81%, 100% { opacity: 1; transform: translateX(298px) scale(1); }
+}
+@keyframes astro-march-2 {
+  0%, 57% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  60% { opacity: 1; transform: translateX(16px) scale(1); }
+  84%, 100% { opacity: 1; transform: translateX(260px) scale(1); }
+}
+@keyframes astro-march-3 {
+  0%, 60% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  63% { opacity: 1; transform: translateX(14px) scale(1); }
+  87%, 100% { opacity: 1; transform: translateX(222px) scale(1); }
+}
+@keyframes astro-march-4 {
+  0%, 63% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  66% { opacity: 1; transform: translateX(12px) scale(1); }
+  90%, 100% { opacity: 1; transform: translateX(184px) scale(1); }
+}
+
+.astro-walk-bob {
+  animation: astro-step-bob 420ms ease-in-out infinite alternate;
+}
+@keyframes astro-step-bob {
+  from { transform: translateY(0px) rotate(-2deg); }
+  to { transform: translateY(-4.5px) rotate(2deg); }
+}
+.astro-wave-arm {
+  transform-origin: 6px -10px;
+  animation: arm-wave 520ms ease-in-out infinite alternate;
+}
+@keyframes arm-wave {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(22deg); }
+}
+
+/* Excited waiting crowd hopping & waving arms enthusiastically */
+.crowd-person-hop {
+  animation: crowd-hop 780ms ease-in-out infinite alternate;
+}
+.landing-scene.is-reunion .crowd-person-hop {
+  animation: crowd-reunion-hop 460ms ease-in-out infinite alternate;
+}
+@keyframes crowd-hop {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-4px); }
+}
+@keyframes crowd-reunion-hop {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-9px); }
+}
+.crowd-arm-left {
+  transform-origin: -7px -11px;
+  animation: crowd-wave-l 620ms ease-in-out infinite alternate;
+}
+.crowd-arm-right {
+  transform-origin: 7px -11px;
+  animation: crowd-wave-r 620ms ease-in-out infinite alternate;
+}
+@keyframes crowd-wave-l {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+@keyframes crowd-wave-r {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-18deg); }
+}
+
+.crowd-cheer-bubbles {
+  animation: cheer-bubbles-in 12.8s ease-out forwards;
+}
+@keyframes cheer-bubbles-in {
+  0%, 72% { opacity: 0; transform: translateY(10px); }
+  78%, 100% { opacity: 1; transform: translateY(0px); }
+}
+.reunion-celebration-burst {
+  animation: reunion-burst-in 12.8s ease-out forwards;
+}
+@keyframes reunion-burst-in {
+  0%, 78% { opacity: 0; transform: translateY(12px); }
+  85%, 100% { opacity: 1; transform: translateY(-6px); }
+}
+
+/* ================= Opening Space → Aurora-26 Entry Intro Scene ================= */
+.intro-root {
+  background: #01030a;
+  isolation: isolate;
+  transition: opacity 420ms ease-out;
+}
+.intro-aurora-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+}
+.intro-station-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.58;
+  animation: intro-approach 18s ease-out forwards;
+}
+@keyframes intro-approach {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.intro-vignette {
+  background: radial-gradient(ellipse at 50% 45%, rgb(2 12 27 / 0.38) 0%, rgb(1 4 14 / 0.9) 100%);
+}
+.intro-starfield {
+  opacity: 0.85;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, #e0f2fe 99%, transparent),
+    radial-gradient(2px 2px at 18% 74%, #fef08a 99%, transparent),
+    radial-gradient(1.2px 1.2px at 26% 32%, #ffffff 99%, transparent),
+    radial-gradient(1.6px 1.6px at 38% 14%, #bae6fd 99%, transparent),
+    radial-gradient(1.4px 1.4px at 54% 22%, #ffffff 99%, transparent),
+    radial-gradient(2px 2px at 68% 16%, #fef08a 99%, transparent),
+    radial-gradient(1.4px 1.4px at 78% 66%, #e0f2fe 99%, transparent),
+    radial-gradient(1.6px 1.6px at 88% 28%, #a7f3d0 99%, transparent),
+    radial-gradient(1.5px 1.5px at 93% 78%, #ffffff 99%, transparent),
+    radial-gradient(1.3px 1.3px at 12% 52%, #bae6fd 99%, transparent);
+  background-size: 520px 380px;
+}
+.tunnel-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  margin-top: -210px;
+  border-radius: 50%;
+  border: 1px solid rgb(103 232 249 / 0.24);
+  animation: tunnel-zoom 7s ease-out infinite;
+}
+.tunnel-ring.r2 { animation-delay: -3.5s; border-color: rgb(52 211 153 / 0.22); }
+@keyframes tunnel-zoom {
+  0% { transform: scale(0.72); opacity: 0; }
+  30% { opacity: 0.6; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+.intro-shoot {
+  position: absolute;
+  width: 140px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #bae6fd, #fef08a);
+  box-shadow: 0 0 10px #fde047;
+  opacity: 0;
+}
+.intro-shoot.is-1 { top: 18%; left: 14%; animation: meteor-shoot 8s ease-out 1s infinite; }
+.intro-shoot.is-2 { top: 28%; left: 62%; animation: meteor-shoot 11s ease-out 4.5s infinite; }
+
+.intro-topbar {
+  background: linear-gradient(180deg, rgb(2 6 18 / 0.88), transparent);
+}
+.intro-bottombar {
+  background: linear-gradient(0deg, rgb(2 6 18 / 0.9), transparent);
+}
+.intro-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  color: #fde68a;
+  text-shadow: 0 0 12px rgb(251 191 36 / 0.65);
+}
+.intro-heading {
+  text-shadow: 0 0 28px rgb(56 189 248 / 0.55);
+}
+.intro-mission-card {
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(150deg, rgb(8 36 56 / 0.92), rgb(2 12 27 / 0.95));
+  border: 1px solid rgb(103 232 249 / 0.55);
+  box-shadow: 0 0 24px rgb(34 211 238 / 0.2);
+}
+.intro-enter-btn {
+  box-shadow: 0 4px 0 #0e7490, 0 0 24px rgb(52 211 153 / 0.6);
+}
+
+/* Thrilling fly-through transition straight into Aurora-26 cockpit */
+.intro-entry-flash {
+  opacity: 0;
+  background: radial-gradient(circle at 50% 46%, #ecfeff 0%, rgb(56 189 248 / 0.72) 38%, rgb(2 12 27 / 0.2) 85%);
+}
+.intro-root.is-entering .intro-content,
+.intro-root.is-entering .intro-topbar,
+.intro-root.is-entering .intro-bottombar {
+  opacity: 0;
+  transform: scale(1.12);
+  transition: opacity 380ms ease-out, transform 480ms ease-in;
+}
+.intro-root.is-entering .intro-station-img {
+  animation: none;
+  transform: scale(2.1);
+  transition: transform 900ms cubic-bezier(0.55, 0.05, 0.85, 0.25);
+}
+.intro-root.is-entering .intro-entry-flash {
+  animation: intro-flash 950ms ease-in-out forwards;
+}
+@keyframes intro-flash {
+  0% { opacity: 0; }
+  62% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+/* Under a banner the glass text fades out and back in (no text on text). */
+.glass-dim {
+  pointer-events: none;
+  z-index: 19;
+  background: rgb(1 4 12 / 0.78);
+  animation: glass-dim 1.9s ease forwards;
+}
+@keyframes glass-dim {
+  0% { opacity: 0; }
+  12%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Station truss outside the upper left windows */
+.truss { filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6)); }
+.truss-beacon { fill: #f87171; animation: led-blink 1.8s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px #ef4444); }
+.cabin-text { font: 700 8px ui-monospace, monospace; letter-spacing: 0.2em; fill: #7d8797; }
+.panel-led { fill: #164e63; }
+.power-on .panel-led { fill: #22d3ee; filter: drop-shadow(0 0 3px #22d3ee); }
+.panel-led-amber { fill: #f59e0b; filter: drop-shadow(0 0 3px #f59e0b); }

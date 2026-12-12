@@ -1,0 +1,600 @@
+/* Shared UI motion (repair flow, station, feedback). Cockpit look lives in cockpit/cockpit.css. */
+@reference 'tailwindcss';
+
+/* ---------- Motion (all switched off by prefers-reduced-motion below) ---------- */
+
+@keyframes twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
+}
+
+/* Resource and health bars glide to their new value */
+.bar-fill {
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Repair flow */
+.node-available {
+  animation: node-pulse 1.8s ease-in-out infinite;
+}
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(125 211 252 / 0); }
+  50% { box-shadow: 0 0 0 5px rgb(125 211 252 / 0.45); }
+}
+.node-running {
+  animation: node-run 0.9s ease-in-out infinite;
+}
+@keyframes node-run {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(252 211 77 / 0.2); }
+  50% { box-shadow: 0 0 0 6px rgb(252 211 77 / 0.55); }
+}
+.flow-node {
+  transition: background-color 400ms, border-color 400ms, scale 200ms;
+}
+.flow-node:not(:disabled):hover {
+  scale: 1.04; /* Tailwind v4 positions with `translate`, so only scale here */
+}
+.flow-node:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+.edge-flow {
+  animation: edge-flow 0.9s linear infinite;
+}
+@keyframes edge-flow {
+  to { stroke-dashoffset: -22; }
+}
+
+/* Station */
+.robot-token {
+  transition: left 650ms cubic-bezier(0.65, 0, 0.35, 1), top 650ms cubic-bezier(0.65, 0, 0.35, 1), background-color 300ms;
+}
+.module-repairing {
+  animation: node-run 0.9s ease-in-out infinite;
+}
+.module-repaired {
+  animation: repaired 1.4s ease-out 1;
+}
+@keyframes repaired {
+  0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.95); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 18px rgb(52 211 153 / 0); transform: scale(1); }
+}
+.pulse-icon {
+  animation: pulse-icon 1.2s ease-in-out infinite;
+}
+@keyframes pulse-icon {
+  50% { opacity: 0.35; }
+}
+.spin {
+  animation: spin 1.2s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Running command */
+.run-bar {
+  width: 100%;
+  animation-name: run-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes run-bar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Feedback */
+.notice {
+  animation: notice-in 300ms ease-out;
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.check-ok {
+  animation: check-pop 500ms ease-out;
+}
+@keyframes check-pop {
+  0% { transform: scale(0.96); background-color: rgb(16 185 129 / 0.25); }
+  100% { transform: scale(1); background-color: transparent; }
+}
+.rocket-fly {
+  animation: rocket-fly 1.6s ease-in-out infinite alternate;
+}
+@keyframes rocket-fly {
+  from { transform: translateY(2px) rotate(-8deg); }
+  to { transform: translateY(-6px) rotate(8deg); }
+}
+
+/* ---------- Task mini games ---------- */
+.game-panel {
+  @apply relative rounded-2xl p-5 text-slate-100;
+  background: linear-gradient(150deg, #07303f, #020a16);
+  border: 1px solid rgb(103 232 249 / 0.65);
+  box-shadow: 0 0 40px rgb(34 211 238 / 0.3), inset 0 0 30px rgb(34 211 238 / 0.1);
+  animation: game-in 260ms ease-out;
+}
+@keyframes game-in {
+  from { opacity: 0; transform: scale(0.96); }
+}
+.shake {
+  animation: shake 0.35s ease-in-out;
+}
+@keyframes shake {
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+.wire-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: wire-draw 450ms ease-out;
+}
+@keyframes wire-draw {
+  from { stroke-dashoffset: 1; }
+}
+.wire-energy-pulse {
+  stroke-dasharray: 14 48;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px #fff);
+  animation: wire-pulse 1.1s linear infinite;
+}
+@keyframes wire-pulse {
+  from { stroke-dashoffset: 62; }
+  to { stroke-dashoffset: 0; }
+}
+/* ---------- Star game (Celestial Planetarium Observatory) ---------- */
+.star-sky {
+  background: radial-gradient(ellipse 120% 95% at 50% 108%, #0c224a, #04091d 58%, #01020a);
+  box-shadow:
+    inset 0 0 70px rgb(0 0 0 / 0.85),
+    0 0 32px rgb(34 211 238 / 0.16);
+}
+.star-sky.is-done {
+  border-color: rgb(52 211 153 / 0.7);
+  box-shadow:
+    inset 0 0 60px rgb(6 78 59 / 0.35),
+    0 0 42px rgb(52 211 153 / 0.32);
+}
+.star-sky-aurora {
+  opacity: 0.42;
+  animation: star-aurora-drift 18s ease-in-out infinite alternate;
+}
+.star-sky.is-done .star-sky-aurora {
+  opacity: 0.68;
+}
+@keyframes star-aurora-drift {
+  from { transform: scale(1.03) translateX(-10px); }
+  to { transform: scale(1.08) translateX(10px); }
+}
+.star-aurora-glow {
+  background:
+    radial-gradient(ellipse 52% 28% at 50% 18%, rgb(52 211 153 / 0.16), transparent 72%),
+    radial-gradient(ellipse 46% 24% at 32% 68%, rgb(56 189 248 / 0.12), transparent 72%);
+}
+
+/* Shooting stars */
+.star-meteor {
+  position: absolute;
+  width: 96px;
+  height: 1.8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #bae6fd, #fef08a);
+  box-shadow: 0 0 10px #fef08a;
+  opacity: 0;
+}
+.star-meteor-a { top: 18%; left: 8%; animation: star-meteor-fly 7s ease-out 1.2s infinite; }
+.star-meteor-b { top: 34%; left: 54%; animation: star-meteor-fly 10s ease-out 4.5s infinite; }
+.star-meteor-c { top: 62%; left: 18%; animation: star-meteor-fly 12s ease-out 8s infinite; }
+@keyframes star-meteor-fly {
+  0%, 82%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(18deg) scaleX(0.35); }
+  88% { opacity: 1; }
+  95% { opacity: 0; transform: translate3d(210px, 66px, 0) rotate(18deg) scaleX(1.25); }
+}
+
+/* Rotating celestial astrolabe rings */
+.astrolabe-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astrolabe-spin 64s linear infinite;
+}
+.astrolabe-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astrolabe-spin 42s linear infinite reverse;
+}
+.astrolabe-outer.is-locked,
+.astrolabe-inner.is-locked {
+  animation-play-state: paused;
+}
+@keyframes astrolabe-spin {
+  to { rotate: 360deg; }
+}
+
+.sky-twinkle { animation: twinkle 2.4s ease-in-out infinite alternate; }
+
+/* Multi-layered radiant constellation stars */
+.cstar-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-breathe 3s ease-in-out infinite alternate;
+}
+@keyframes star-breathe {
+  from { scale: 0.9; opacity: 0.18; }
+  to { scale: 1.15; opacity: 0.36; }
+}
+.cstar-node.is-next .cstar-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astrolabe-spin 7s linear infinite;
+}
+.cstar-sonar {
+  fill: none;
+  stroke: #67e8f9;
+  stroke-width: 1.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cstar-sonar 1.5s ease-out infinite;
+}
+@keyframes cstar-sonar {
+  0% { scale: 0.45; opacity: 0.9; }
+  100% { scale: 1.65; opacity: 0; }
+}
+.cstar-node.is-next .cstar-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-pulse-rays 1.4s ease-in-out infinite alternate;
+}
+@keyframes star-pulse-rays {
+  from { scale: 0.95; }
+  to { scale: 1.2; }
+}
+.cstar-node.is-top-done .cstar-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: top-star-glory 2.2s ease-in-out infinite alternate;
+}
+@keyframes top-star-glory {
+  from { scale: 1.25; rotate: -10deg; }
+  to { scale: 1.65; rotate: 16deg; }
+}
+
+/* Luminous constellation beams & flowing stardust */
+.star-line {
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 6px #f59e0b);
+  animation: wire-draw 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.star-beam-flow {
+  stroke-dasharray: 8 28;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px #ffffff);
+  animation: beam-flow 1.3s linear infinite;
+}
+@keyframes beam-flow {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+.star-guide-pulse {
+  stroke: rgb(103 232 249 / 0.48);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  animation: beam-flow 2s linear infinite;
+}
+
+/* Starburst shockwave & flying stardust sparks on connection */
+.star-shockwave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shockwave-ring 560ms ease-out forwards;
+}
+@keyframes shockwave-ring {
+  0% { scale: 0.4; opacity: 1; }
+  100% { scale: 3.1; opacity: 0; }
+}
+.star-spark-particle {
+  animation: spark-burst 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes spark-burst {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+}
+
+/* Jewel-like hit targets & number badges */
+.star-btn-v2 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  translate: -50% -50%;
+  transition: transform 150ms ease;
+}
+.star-btn-v2:hover {
+  transform: scale(1.12);
+}
+.star-btn-v2:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+.star-btn-v2.is-wrong .star-pill {
+  border-color: #f87171;
+  background: #7f1d1d;
+  color: #fecaca;
+}
+.star-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  margin-right: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: rgb(7 16 38 / 0.9);
+  border: 1.5px solid rgb(148 163 184 / 0.55);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.65);
+  transition: transform 180ms, background-color 180ms, border-color 180ms, box-shadow 180ms;
+}
+.star-pill.is-next {
+  color: #020617;
+  background: linear-gradient(145deg, #a5f3fc, #38bdf8);
+  border-color: #ffffff;
+  box-shadow: 0 0 14px rgb(56 189 248 / 0.85);
+  transform: scale(1.16);
+}
+.star-pill.is-visited {
+  color: #fef3c7;
+  background: rgb(120 53 15 / 0.85);
+  border-color: #fde047;
+  box-shadow: 0 0 10px rgb(251 191 36 / 0.55);
+}
+
+/* Completed Christmas tree animations */
+.tree-done { animation: tree-in 800ms ease-out both; }
+@keyframes tree-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.tinsel-garland {
+  filter: drop-shadow(0 0 5px #f59e0b);
+  animation: beam-flow 3.2s linear infinite;
+}
+.tree-ornament-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ornament-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes ornament-pop {
+  from { opacity: 0; scale: 0.1; }
+  to { opacity: 1; scale: 1; }
+}
+.ornament { filter: drop-shadow(0 0 6px currentColor); animation: twinkle 1.2s ease-in-out infinite alternate; }
+
+.star-celebrate-flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 30%, rgb(186 230 253 / 0.65) 70%, transparent);
+  box-shadow: 0 0 6px #bae6fd;
+  animation: tree-snow-fall linear infinite;
+}
+.star-celebrate-flake.is-gold {
+  background: radial-gradient(circle, #fef9c3 30%, rgb(250 204 21 / 0.8) 70%, transparent);
+  box-shadow: 0 0 8px #fde047;
+}
+@keyframes tree-snow-fall {
+  0% { transform: translateY(-8px); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(395px); opacity: 0; }
+}
+.star-title-v2 {
+  text-shadow: 0 0 14px #f59e0b, 0 0 28px rgb(52 211 153 / 0.75);
+  animation: notice-in 600ms ease-out both;
+}
+
+/* ---------- Valve game ---------- */
+.valve-board {
+  background: radial-gradient(ellipse at 30% 40%, #10213a, #050913 70%);
+}
+.valve-zone { filter: drop-shadow(0 0 6px #34d399); animation: notice 400ms ease-out; }
+.valve-needle { filter: drop-shadow(0 0 5px #f59e0b); }
+.filter-can {
+  @apply relative flex h-24 w-14 items-end justify-center rounded-xl border-2 border-amber-900/80 pb-2;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #5c3d1e, #2b1a0b);
+  transition: background 500ms, border-color 500ms, box-shadow 500ms;
+}
+.filter-can::before {
+  content: '';
+  @apply absolute -top-2 left-1/2 h-2 w-8 -translate-x-1/2 rounded-t bg-slate-500;
+}
+.filter-can.is-next { border-color: #fcd34d; box-shadow: 0 0 14px rgb(252 211 77 / 0.45); }
+.filter-can.is-clean {
+  border-color: #67e8f9;
+  background:
+    radial-gradient(circle at 30% 70%, rgb(255 255 255 / 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 65% 40%, rgb(255 255 255 / 0.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 45% 25%, rgb(255 255 255 / 0.4) 0 1.5px, transparent 2.5px),
+    linear-gradient(180deg, #67e8f9, #0e7490);
+  box-shadow: 0 0 16px rgb(34 211 238 / 0.55);
+  animation: can-clean 600ms ease-out;
+}
+@keyframes can-clean {
+  40% { scale: 1.08; }
+}
+.filter-label { @apply text-lg font-bold text-amber-100; }
+.is-clean .filter-label { @apply text-slate-950; }
+.filter-bubbles {
+  position: absolute;
+  inset: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.o2-bubble {
+  position: absolute;
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, rgb(186 230 253 / 0.45));
+  animation: o2-rise 1.8s ease-in infinite;
+}
+.o2-bubble.b1 { left: 22%; width: 5px; height: 5px; animation-delay: 0s; }
+.o2-bubble.b2 { left: 52%; width: 7px; height: 7px; animation-delay: 0.6s; }
+.o2-bubble.b3 { left: 74%; width: 4px; height: 4px; animation-delay: 1.15s; }
+@keyframes o2-rise {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-86px) scale(1.1); opacity: 0; }
+}
+.valve-btn {
+  @apply rounded-xl px-4 py-4 text-xl font-extrabold text-slate-950;
+  background: radial-gradient(circle at 50% 30%, #6ee7b7, #059669);
+  box-shadow: 0 5px 0 #065f46, 0 0 18px rgb(52 211 153 / 0.45);
+  transition: transform 80ms, box-shadow 80ms;
+}
+.valve-btn:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 #065f46; }
+.valve-btn:disabled { @apply cursor-not-allowed opacity-50; }
+.valve-btn:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Departure: big pivoting lever (LaunchPanel) ---------- */
+.launch-checks-pill {
+  @apply cursor-pointer list-none rounded-full border px-2.5 py-0.5 text-[11px] font-bold;
+  color: #fecaca;
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(127 29 29 / 0.35);
+}
+.launch-checks-pill::-webkit-details-marker { display: none; }
+.launch-checks-pill.is-ok { color: #bbf7d0; border-color: rgb(52 211 153 / 0.6); background: rgb(6 78 59 / 0.45); }
+.launch-checks-pill:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.launch-checks-pop {
+  @apply absolute right-0 z-20 mt-1 w-60 space-y-1 rounded-lg border border-slate-600 p-2.5;
+  bottom: 100%;
+  margin-bottom: 6px;
+  background: #0b1220;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
+}
+
+.big-lever {
+  --knob: #94a3b8;
+  --knob-dark: #334155;
+  @apply relative flex min-h-0 w-full flex-1 flex-col items-center rounded-xl text-center;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.big-lever:disabled { cursor: not-allowed; }
+.big-lever:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.big-lever-svg { display: block; width: 100%; height: 132px; }
+.big-lever-handle {
+  transform: translateY(var(--lift));
+  transition: transform 750ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.big-lever { --lift: 0px; }
+.big-lever-track { stroke: #334155; }
+.big-lever-halo { stroke: transparent; }
+.big-lever-tag { font: 700 10px ui-monospace, monospace; letter-spacing: 0.14em; fill: #94a3b8; }
+.big-lever-led { fill: #1e293b; stroke: #334155; }
+.big-lever-text { @apply -mt-0.5 block w-full px-2; }
+.big-lever-lamp {
+  @apply mb-0.5 inline-block rounded-full border px-2 text-[10px] font-extrabold tracking-[0.18em];
+  border-color: #475569;
+  color: #cbd5e1;
+  background: #0f172a;
+}
+
+/* locked: red grip insert, only the bottom lamp lit red */
+.big-lever.is-locked { --knob: #f87171; --knob-dark: #7f1d1d; }
+.big-lever.is-locked .led-0 { fill: #ef4444; filter: drop-shadow(0 0 4px #ef4444); }
+.big-lever.is-locked .big-lever-text { color: #94a3b8; }
+
+/* ready: green insert, lamps chase upward, slot glows; hover lifts the grip to HAZIR */
+.big-lever.is-ready { --knob: #6ee7b7; --knob-dark: #047857; }
+.big-lever.is-ready .big-lever-track { stroke: #34d399; filter: drop-shadow(0 0 5px rgb(52 211 153 / 0.9)); }
+.big-lever.is-ready .big-lever-led { animation: lever-chase 1.5s linear infinite; }
+.big-lever.is-ready .led-1 { animation-delay: 0.15s; }
+.big-lever.is-ready .led-2 { animation-delay: 0.3s; }
+.big-lever.is-ready .led-3 { animation-delay: 0.45s; }
+.big-lever.is-ready .led-4 { animation-delay: 0.6s; }
+.big-lever.is-ready .big-lever-halo { stroke: rgb(110 231 183 / 0.85); animation: lever-halo 1.4s ease-out infinite; }
+.big-lever.is-ready .big-lever-lamp { color: #bbf7d0; border-color: #34d399; background: rgb(6 78 59 / 0.6); }
+.big-lever.is-ready:hover { --lift: -38px; }
+.big-lever.is-ready:active { --lift: -76px; }
+@keyframes lever-chase {
+  0%, 60%, 100% { fill: #1e293b; }
+  20% { fill: #34d399; }
+}
+@keyframes lever-halo {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* departed: grip thrown to AYRIL, all lamps gold */
+.big-lever.is-departed { --knob: #fde047; --knob-dark: #a16207; --lift: -76px; }
+.big-lever.is-departed .big-lever-led { fill: #facc15; filter: drop-shadow(0 0 3px #facc15); }
+.big-lever.is-departed .big-lever-track { stroke: #fde047; }
+.big-lever.is-departed .big-lever-lamp { color: #fef9c3; border-color: #facc15; background: rgb(113 63 18 / 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .big-lever-handle { transition: none; }
+  .big-lever.is-ready .big-lever-halo,
+  .big-lever.is-ready .big-lever-led { animation: none; }
+  .big-lever.is-ready .big-lever-led { fill: #34d399; }
+}
+
+/* Easter egg: TED Üniversitesi parachute on the finale (src/minigame/TeduChute.tsx) */
+.tedu-chute {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  z-index: 60;
+  width: 96px;
+  height: 112px;
+  animation: parachute-drift 7s ease-in-out infinite alternate;
+}
+.tedu-chute.is-still { animation: none; }
+.tedu-chute-btn { display: block; width: 100%; height: 100%; border-radius: 12px; cursor: pointer; }
+.tedu-chute-btn:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.tedu-chute-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 12px rgb(253 224 71 / 0.4));
+  transition: opacity 0.2s;
+}
+.tedu-chute-card {
+  @apply pointer-events-none absolute flex w-64 items-center gap-2 rounded-lg border border-amber-300/50 px-3 py-2 text-left text-xs text-amber-50;
+  right: calc(100% + 6px);
+  top: 62%;
+  background: linear-gradient(150deg, #0b2b55, #020a16);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.tedu-chute:hover .tedu-chute-svg,
+.tedu-chute:focus-within .tedu-chute-svg,
+.tedu-chute.is-open .tedu-chute-svg { opacity: 1; }
+.tedu-chute:hover .tedu-chute-card,
+.tedu-chute:focus-within .tedu-chute-card,
+.tedu-chute.is-open .tedu-chute-card { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tedu-chute { animation: none; }
+  .tedu-chute-card { transition: none; }
+}
