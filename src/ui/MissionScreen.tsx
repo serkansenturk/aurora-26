@@ -3,7 +3,6 @@ import type { StationData } from '../engine/types';
 import { Atmosphere } from './cockpit/Atmosphere';
 import { CockpitGarland, HoloTree } from './cockpit/ChristmasMagic';
 import { CanopyFrame, Reticle, SpaceBackdrop, StationTruss } from './cockpit/CockpitScene';
-import { TeduPatch } from '../minigame/TeduPatch';
 import { CrewHolo } from './cockpit/CrewHolo';
 import { HoloResources } from './cockpit/HoloResources';
 import { Banner, HudClock, NovaPanel } from './cockpit/Hud';
@@ -76,11 +75,7 @@ export function MissionView({ ui, data, dispatch, runMs = 0, scale = 1, reducedM
           <RepairDrone ui={ui} />
           <CanopyFrame />
           <CockpitGarland />
-          <TeduPatch />
           <Atmosphere sim={sim} />
-          <p className="aurora-sign absolute text-[11px] font-semibold tracking-[0.35em] text-cyan-200/90" style={{ left: 612, top: 8, width: 216, textAlign: 'center' }} aria-hidden="true">
-            ❄ AURORA-26 ❄
-          </p>
 
           {/* on the glass */}
           <Reticle />

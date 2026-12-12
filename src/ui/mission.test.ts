@@ -22,7 +22,7 @@ function play(s: UiState, a: UiAction): UiState {
 }
 
 const render = (ui: UiState) => renderToStaticMarkup(createElement(MissionView, { ui, data, dispatch: () => {} }));
-const launchDisabled = (html: string) => /<button[^>]*class="btn-launch[^"]*"[^>]*disabled/.test(html);
+const launchDisabled = (html: string) => /<button[^>]*class="big-lever[^"]*"[^>]*disabled/.test(html);
 
 const winRun = () => {
   let s = initUiState(data);

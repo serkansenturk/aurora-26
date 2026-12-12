@@ -40,7 +40,7 @@ export function IntroScene({ data, onEnter, reducedMotion = false }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-        if (e.target instanceof HTMLButtonElement) return;
+        if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return;
         e.preventDefault();
         triggerEnter();
       }
@@ -152,13 +152,18 @@ export function IntroScene({ data, onEnter, reducedMotion = false }: Props) {
         </div>
       </div>
 
-      {/* Subtle bottom airlock telemetry strip */}
-      <footer className="intro-bottombar relative z-10 flex items-center justify-center gap-6 px-6 py-3 font-mono text-[11px] text-cyan-200/80">
-        <span>HAVA KİLİDİ: DOCK-B</span>
-        <span>·</span>
-        <span>ROBOTLAR: SPARK · PATCH · SCOUT</span>
-        <span>·</span>
-        <span>YAPAY ZEKA: NOVA</span>
+      {/* Credits (künye) */}
+      <footer className="intro-bottombar relative z-10 flex flex-col items-center gap-1.5 px-6 py-3">
+        <p className="text-[11px] text-slate-300/80">
+          <span className="font-semibold tracking-[0.2em] text-amber-200/90">KÜNYE</span>
+          <span className="mx-2 text-slate-500">·</span>
+          <a href="https://github.com/serkansenturk" target="_blank" rel="noopener noreferrer" className="font-semibold text-cyan-50 underline decoration-cyan-300/40 underline-offset-2 hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Serkan Şentürk</a>
+          <span className="mx-1.5 text-slate-500">&amp;</span>
+          <a href="https://github.com/AcelyaOzbolat" target="_blank" rel="noopener noreferrer" className="font-semibold text-cyan-50 underline decoration-cyan-300/40 underline-offset-2 hover:text-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Açelya Özbolat</a>
+          <span className="ml-1.5 italic text-slate-400">with Claude</span>
+          <span className="mx-2 text-slate-500">·</span>
+          Jingle Web Jam 2026
+        </p>
       </footer>
     </div>
   );

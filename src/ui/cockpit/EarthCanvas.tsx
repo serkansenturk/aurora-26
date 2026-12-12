@@ -7,15 +7,34 @@ import { useEffect, useRef } from 'react';
 // 3. Rotate slowly by shifting the longitude (no rotation with reduced motion).
 // Deterministic: no Math.random, so every visit sees the same planet.
 
-const TW = 1024;
-const TH = 512;
-/** Canvas resolution; CSS scales it up to the .earth element. */
-const N = 800;
-/** Only the top part of the globe is ever inside the window. */
-const ROWS = Math.round(N * 0.42);
+const TW = 2048;
+const TH = 1024;
+/** CSS size of the cockpit .earth element (cockpit.css). */
+const EARTH_CSS = 1560;
+/** Canvas resolution follows the screen (stage scale × device pixels), capped for speed. */
+const N_MIN = 800;
+const N_MAX = 1400;
+/** Only the top ~quarter of the globe is ever inside the window, even when the launch zooms in. */
+const ROWS_PART = 0.24;
+/** The right part of the globe is past the stage edge (the .earth element starts at x=220). */
+const COLS_PART = 0.8;
+
+function horizonSize(): number {
+  if (typeof window === 'undefined') return N_MIN;
+  const stageScale = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+  const px = EARTH_CSS * stageScale * (window.devicePixelRatio || 1);
+  // round to a multiple of 100 so a few sizes share one cached projection
+  return Math.max(N_MIN, Math.min(N_MAX, Math.round(px / 100) * 100));
+}
 
 const fract = (x: number) => x - Math.floor(x);
-const hash = (x: number, y: number, s: number) => fract(Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453);
+/** Integer hash → 0–1 (much faster than the sin trick, needed for the 2K texture). */
+function hash(x: number, y: number, s: number): number {
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const smoothstep = (a: number, b: number, x: number) => smooth(clamp01((x - a) / (b - a)));
@@ -66,11 +85,13 @@ interface Texture {
   lights: Float32Array; // 0–1
 }
 
-function buildTexture(): Texture {
-  const color = new Uint8ClampedArray(TW * TH * 3);
-  const cloud = new Float32Array(TW * TH);
-  const lights = new Float32Array(TW * TH);
-  for (let y = 0; y < TH; y++) {
+function emptyTexture(): Texture {
+  return { color: new Uint8ClampedArray(TW * TH * 3), cloud: new Float32Array(TW * TH), lights: new Float32Array(TW * TH) };
+}
+
+function buildRows(tex: Texture, y0: number, y1: number): void {
+  const { color, cloud, lights } = tex;
+  for (let y = y0; y < y1; y++) {
     const v = y / TH;
     const lat = (0.5 - v) * 180;
     const alat = Math.abs(lat);
@@ -79,7 +100,7 @@ function buildTexture(): Texture {
       const i = y * TW + x;
       // domain warp gives continents ragged, Earth-like coasts
       const wx = fbm(u, v, 3, 3, 91) - 0.5;
-      const h = fbm(u + wx * 0.12, v + wx * 0.08, 3, 6, 7) - 0.04 * Math.cos((lat * Math.PI) / 90);
+      const h = fbm(u + wx * 0.12, v + wx * 0.08, 3, 8, 7) - 0.04 * Math.cos((lat * Math.PI) / 90);
       const sea = 0.5;
       let c: number[];
       if (h < sea) {
@@ -105,11 +126,30 @@ function buildTexture(): Texture {
       color[o + 1] = c[1]!;
       color[o + 2] = c[2]!;
       // clouds: stretched along latitude, a few big storm swirls
-      const cw = fbm(u * 1 + fbm(u, v, 4, 2, 71) * 0.08, v * 2.2, 6, 5, 101);
-      cloud[i] = smoothstep(0.5, 0.72, cw) * 0.92;
+      const cw = fbm(u * 1 + fbm(u, v, 4, 2, 71) * 0.08, v * 2.2, 6, 6, 101);
+      cloud[i] = smoothstep(0.54, 0.74, cw) * 0.88;
     }
   }
-  return { color, cloud, lights };
+}
+
+/** The 2K texture takes ~1 s to build, so it is built in small slices that yield to the
+ *  browser (while the intro screen is up), never in one long frame-blocking task. */
+let texPromise: Promise<Texture> | null = null;
+function loadTexture(): Promise<Texture> {
+  texPromise ??= new Promise((resolve) => {
+    const tex = emptyTexture();
+    const SLICE = 24;
+    let y = 0;
+    const step = () => {
+      const end = Math.min(TH, y + SLICE);
+      buildRows(tex, y, end);
+      y = end;
+      if (y < TH) window.setTimeout(step, 0);
+      else resolve(tex);
+    };
+    step();
+  });
+  return texPromise;
 }
 
 interface Projection {
@@ -120,7 +160,7 @@ interface Projection {
   limb: Float32Array; // atmosphere strength near the edge
 }
 
-function buildProjection(size: number, rows: number): Projection {
+function buildProjection(size: number, rows: number, cols = size): Projection {
   const count = size * rows;
   const p: Projection = {
     idx: new Int32Array(count).fill(-1),
@@ -139,6 +179,7 @@ function buildProjection(size: number, rows: number): Projection {
   let k = 0;
   for (let py = 0; py < rows; py++) {
     for (let px = 0; px < size; px++, k++) {
+      if (px >= cols) continue;
       const nx = (px + 0.5 - c) / c;
       const ny = (py + 0.5 - c) / c;
       const rr = nx * nx + ny * ny;
@@ -160,8 +201,7 @@ function buildProjection(size: number, rows: number): Projection {
 }
 
 const FULL_N = 420;
-let texCache: Texture | null = null;
-let horizonProj: Projection | null = null;
+const horizonProj = new Map<number, Projection>();
 let fullProj: Projection | null = null;
 
 function draw(ctx: CanvasRenderingContext2D, img: ImageData, tex: Texture, proj: Projection, spin: number, cloudSpin: number) {
@@ -177,7 +217,7 @@ function draw(ctx: CanvasRenderingContext2D, img: ImageData, tex: Texture, proj:
     const cl = tex.cloud[ty * TW + cx]!;
     const day = proj.day[k]!;
     const limb = proj.limb[k]!;
-    const light = 0.08 + 1.0 * day;
+    const light = 0.06 + 1.08 * day;
     let r = tex.color[ti * 3]! * light;
     let g = tex.color[ti * 3 + 1]! * light;
     let b = tex.color[ti * 3 + 2]! * light;
@@ -193,10 +233,10 @@ function draw(ctx: CanvasRenderingContext2D, img: ImageData, tex: Texture, proj:
     g += lt * 0.78;
     b += lt * 0.38;
     // atmosphere: blue haze toward the edge, stronger on the day side
-    const atm = limb * (0.25 + 0.9 * day);
-    r += (110 - r) * atm * 0.7;
-    g += (175 - g) * atm * 0.7;
-    b += (255 - b) * atm * 0.85;
+    const atm = limb * (0.2 + 0.7 * day);
+    r += (110 - r) * atm * 0.55;
+    g += (175 - g) * atm * 0.6;
+    b += (255 - b) * atm * 0.75;
     const o = pi * 4;
     out[o] = r;
     out[o + 1] = g;
@@ -220,34 +260,41 @@ export function EarthCanvas({
   spinMs?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const size = fullGlobe ? FULL_N : N;
+  const size = fullGlobe ? FULL_N : horizonSize();
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    texCache ??= buildTexture();
     const proj = fullGlobe
       ? (fullProj ??= buildProjection(FULL_N, FULL_N))
-      : (horizonProj ??= buildProjection(N, ROWS));
+      : (horizonProj.get(size) ??
+        horizonProj.set(size, buildProjection(size, Math.round(size * ROWS_PART), Math.round(size * COLS_PART))).get(size)!);
     const img = ctx.createImageData(size, size);
     const start = fullGlobe ? 0.32 : 0.18;
-    draw(ctx, img, texCache, proj, start, start + 0.05);
-    if (reducedMotion) return;
     let id = 0;
-    let last = 0;
-    const t0 = performance.now();
-    const stepMs = fullGlobe ? 60 : 100;
-    const tick = (now: number) => {
-      if (now - last > stepMs) {
-        last = now;
-        const t = (now - t0) / spinMs;
-        draw(ctx, img, texCache!, proj, start + t, start + 0.05 + t * 1.25);
-      }
+    let cancelled = false;
+    void loadTexture().then((tex) => {
+      if (cancelled) return;
+      draw(ctx, img, tex, proj, start, start + 0.05);
+      if (reducedMotion) return;
+      let last = 0;
+      const t0 = performance.now();
+      const stepMs = fullGlobe ? 60 : 100;
+      const tick = (now: number) => {
+        if (now - last > stepMs) {
+          last = now;
+          const t = (now - t0) / spinMs;
+          draw(ctx, img, tex, proj, start + t, start + 0.05 + t * 1.25);
+        }
+        id = requestAnimationFrame(tick);
+      };
       id = requestAnimationFrame(tick);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
     };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
   }, [reducedMotion, fullGlobe, size, spinMs]);
 
   return <canvas ref={ref} width={size} height={size} className="earth-canvas" aria-hidden="true" />;

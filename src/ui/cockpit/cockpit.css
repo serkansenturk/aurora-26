@@ -1948,7 +1948,7 @@
   to { opacity: 1; }
 }
 
-/* ================= Capsule Earth Landing Sequence (Phase 2 of ReturnVoyage) ================= */
+/* ================= Capsule Earth Spaceport Landing & Reunion (Phase 2 of ReturnVoyage) ================= */
 .landing-scene {
   background: #020816;
   animation: finale-in 420ms ease-out both;
@@ -1959,7 +1959,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.56;
+  opacity: 0.54;
 }
 .landing-sky-scrim {
   background: linear-gradient(180deg, rgb(1 5 16 / 0.88) 0%, rgb(2 12 28 / 0.56) 46%, rgb(2 10 22 / 0.72) 100%);
@@ -1980,13 +1980,18 @@
   background: #34d399;
   box-shadow: 0 0 12px #34d399;
 }
+.landing-stage-dot.is-reunion {
+  background: #fde047;
+  box-shadow: 0 0 12px #fde047;
+}
 
 .landing-clock-card {
   background: linear-gradient(145deg, rgb(6 32 52 / 0.94), rgb(2 12 24 / 0.96));
   border: 1px solid rgb(103 232 249 / 0.55);
   box-shadow: 0 0 36px rgb(34 211 238 / 0.2), inset 0 0 24px rgb(52 211 153 / 0.08);
 }
-.landing-scene.is-touchdown .landing-clock-card {
+.landing-scene.is-touchdown .landing-clock-card,
+.landing-scene.is-reunion .landing-clock-card {
   border-color: rgb(52 211 153 / 0.78);
   box-shadow: 0 0 42px rgb(52 211 153 / 0.28), inset 0 0 24px rgb(253 224 71 / 0.1);
 }
@@ -1997,78 +2002,104 @@
 .landing-clock-icon.is-chute {
   border-color: rgb(56 189 248 / 0.65);
 }
-.landing-clock-icon.is-touchdown {
+.landing-clock-icon.is-touchdown,
+.landing-clock-icon.is-reunion {
   border-color: rgb(52 211 153 / 0.8);
   background: rgb(6 78 59 / 0.65);
 }
 .landing-progress-fill {
-  background: linear-gradient(90deg, #fb923c 0%, #38bdf8 45%, #34d399 80%, #fde047 100%);
-  animation: run-bar 8.4s linear forwards;
+  background: linear-gradient(90deg, #fb923c 0%, #38bdf8 38%, #34d399 68%, #fde047 100%);
+  animation: run-bar 12.8s linear forwards;
 }
 
-/* Synchronized 8.2s capsule atmospheric entry → triple parachutes → soft snowy touchdown */
+/* Spaceport ambient animations (radar sweep, beacon, festive lights) */
+.spaceport-radar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: radar-scan 3.4s ease-in-out infinite alternate;
+}
+@keyframes radar-scan {
+  from { transform: rotate(-22deg); }
+  to { transform: rotate(22deg); }
+}
+.tower-beacon {
+  animation: led-blink 1.3s ease-in-out infinite alternate;
+}
+.spaceport-bulb {
+  animation: garland-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+/* Synchronized 12.8s timeline: Re-entry (0-19%) → Parachutes (19-41%) → Touchdown (41-55%) → Astronauts Reunion (55-100%) */
 .landing-capsule-descent {
-  animation: capsule-descent-full 8.2s cubic-bezier(0.26, 0.1, 0.24, 1) forwards;
+  animation: capsule-descent-full 12.8s cubic-bezier(0.24, 0.1, 0.24, 1) forwards;
 }
 @keyframes capsule-descent-full {
-  0% { transform: translate(-410px, -170px) rotate(-32deg) scale(0.54); }
-  28% { transform: translate(-115px, -55px) rotate(-18deg) scale(0.84); }
-  35% { transform: translate(-55px, -25px) rotate(-6deg) scale(0.92); }
-  52% { transform: translate(-10px, 68px) rotate(3deg) scale(0.98); }
-  68% { transform: translate(0px, 168px) rotate(0deg) scale(1.02); }
-  72% { transform: translate(0px, 182px) rotate(0deg) scale(1.04); }
+  0% { transform: translate(-360px, -172px) rotate(-30deg) scale(0.54); }
+  18% { transform: translate(-110px, -58px) rotate(-18deg) scale(0.84); }
+  23% { transform: translate(-52px, -26px) rotate(-6deg) scale(0.92); }
+  34% { transform: translate(-8px, 72px) rotate(3deg) scale(0.98); }
+  42% { transform: translate(0px, 168px) rotate(0deg) scale(1.02); }
+  45% { transform: translate(0px, 182px) rotate(0deg) scale(1.04); }
   100% { transform: translate(0px, 182px) rotate(0deg) scale(1.04); }
 }
 
 .landing-capsule-sway {
   transform-origin: 0px -34px;
-  animation: capsule-chute-sway 8.2s ease-in-out forwards;
+  animation: capsule-chute-sway 12.8s ease-in-out forwards;
 }
 @keyframes capsule-chute-sway {
-  0%, 30%, 70%, 100% { transform: rotate(0deg); }
-  42% { transform: rotate(-7deg); }
-  54% { transform: rotate(6deg); }
-  64% { transform: rotate(-2.5deg); }
+  0%, 19%, 44%, 100% { transform: rotate(0deg); }
+  27% { transform: rotate(-7deg); }
+  35% { transform: rotate(6deg); }
+  40% { transform: rotate(-2.5deg); }
 }
 
 .landing-plasma {
-  animation: landing-plasma-phase 8.2s ease-out forwards;
+  animation: landing-plasma-phase 12.8s ease-out forwards;
 }
 @keyframes landing-plasma-phase {
   0% { opacity: 0; }
-  6%, 27% { opacity: 1; }
-  35%, 100% { opacity: 0; }
+  4%, 17% { opacity: 1; }
+  22%, 100% { opacity: 0; }
 }
 
 .landing-chutes {
   transform-origin: 0px 0px;
-  animation: landing-chutes-phase 8.2s ease-out forwards;
+  animation: landing-chutes-phase 12.8s ease-out forwards;
 }
 @keyframes landing-chutes-phase {
-  0%, 29% { opacity: 0; transform: translate(0px, -34px) scale(0.15, 0.08); }
-  34% { opacity: 1; transform: translate(0px, -34px) scale(1.08, 1.05); }
-  39%, 70% { opacity: 1; transform: translate(0px, -34px) scale(1, 1); }
-  75% { opacity: 0.52; transform: translate(0px, -12px) scale(0.85, 0.42); }
-  83%, 100% { opacity: 0; transform: translate(0px, 4px) scale(0.6, 0.14); }
+  0%, 18% { opacity: 0; transform: translate(0px, -34px) scale(0.15, 0.08); }
+  22% { opacity: 1; transform: translate(0px, -34px) scale(1.08, 1.05); }
+  26%, 44% { opacity: 1; transform: translate(0px, -34px) scale(1, 1); }
+  48% { opacity: 0.52; transform: translate(0px, -12px) scale(0.85, 0.42); }
+  53%, 100% { opacity: 0; transform: translate(0px, 4px) scale(0.6, 0.14); }
 }
 
 .landing-legs {
   transform-origin: 0px 16px;
-  animation: landing-legs-phase 8.2s ease-out forwards;
+  animation: landing-legs-phase 12.8s ease-out forwards;
 }
 @keyframes landing-legs-phase {
-  0%, 58% { opacity: 0; transform: scaleY(0.2); }
-  64%, 100% { opacity: 1; transform: scaleY(1); }
+  0%, 36% { opacity: 0; transform: scaleY(0.2); }
+  41%, 100% { opacity: 1; transform: scaleY(1); }
 }
 
 .landing-retro {
   transform-origin: 0px 24px;
-  animation: landing-retro-phase 8.2s ease-out forwards;
+  animation: landing-retro-phase 12.8s ease-out forwards;
 }
 @keyframes landing-retro-phase {
-  0%, 61% { opacity: 0; transform: scaleY(0.4); }
-  66%, 71% { opacity: 0.95; transform: scaleY(1.15); }
-  75%, 100% { opacity: 0; transform: scaleY(0.2); }
+  0%, 38% { opacity: 0; transform: scaleY(0.4); }
+  41%, 45% { opacity: 0.95; transform: scaleY(1.15); }
+  48%, 100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+.capsule-hatch-glow {
+  animation: capsule-hatch-open 12.8s ease-out forwards;
+}
+@keyframes capsule-hatch-open {
+  0%, 50% { opacity: 0; }
+  54%, 100% { opacity: 0.95; }
 }
 
 .landing-pad-glow {
@@ -2080,33 +2111,127 @@
 }
 
 .touchdown-ring {
-  transform-origin: 0px 4px;
-  animation: touchdown-ring-phase 8.2s ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: touchdown-ring-phase 12.8s ease-out forwards;
 }
 @keyframes touchdown-ring-phase {
-  0%, 69% { opacity: 0; transform: scale(0.55); }
-  73% { opacity: 0.95; transform: scale(1.02); }
-  88%, 100% { opacity: 0; transform: scale(1.9); }
+  0%, 43% { opacity: 0; transform: scale(0.55); }
+  47% { opacity: 0.95; transform: scale(1.02); }
+  56%, 100% { opacity: 0; transform: scale(1.9); }
 }
 
 .snow-puff {
   transform-box: fill-box;
   transform-origin: center;
-  animation: snow-puff-phase 8.2s ease-out forwards;
+  animation: snow-puff-phase 12.8s ease-out forwards;
 }
 @keyframes snow-puff-phase {
-  0%, 68% { opacity: 0; transform: scale(0.3); }
-  74% { opacity: 0.78; transform: scale(1.08); }
-  88%, 100% { opacity: 0; transform: translateY(-10px) scale(1.6); }
+  0%, 43% { opacity: 0; transform: scale(0.3); }
+  47% { opacity: 0.78; transform: scale(1.08); }
+  56%, 100% { opacity: 0; transform: translateY(-10px) scale(1.6); }
 }
 
 .touchdown-sparkles {
-  animation: touchdown-sparkles-phase 8.2s ease-out forwards;
+  animation: touchdown-sparkles-phase 12.8s ease-out forwards;
 }
 @keyframes touchdown-sparkles-phase {
-  0%, 71% { opacity: 0; transform: translateY(10px) scale(0.6); }
-  79%, 95% { opacity: 1; transform: translateY(-8px) scale(1.1); }
-  100% { opacity: 0.9; transform: translateY(-10px) scale(1); }
+  0%, 44% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  50%, 62% { opacity: 1; transform: translateY(-8px) scale(1.1); }
+  70%, 100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
+
+/* 4 Astronauts emerging from the landed capsule (x=566) and walking across to the cheering crowd (x=866..752) */
+.reunion-astro {
+  opacity: 0;
+}
+.astro-walk-1 { animation: astro-march-1 12.8s ease-in-out forwards; }
+.astro-walk-2 { animation: astro-march-2 12.8s ease-in-out forwards; }
+.astro-walk-3 { animation: astro-march-3 12.8s ease-in-out forwards; }
+.astro-walk-4 { animation: astro-march-4 12.8s ease-in-out forwards; }
+
+@keyframes astro-march-1 {
+  0%, 54% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  57% { opacity: 1; transform: translateX(18px) scale(1); }
+  81%, 100% { opacity: 1; transform: translateX(298px) scale(1); }
+}
+@keyframes astro-march-2 {
+  0%, 57% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  60% { opacity: 1; transform: translateX(16px) scale(1); }
+  84%, 100% { opacity: 1; transform: translateX(260px) scale(1); }
+}
+@keyframes astro-march-3 {
+  0%, 60% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  63% { opacity: 1; transform: translateX(14px) scale(1); }
+  87%, 100% { opacity: 1; transform: translateX(222px) scale(1); }
+}
+@keyframes astro-march-4 {
+  0%, 63% { opacity: 0; transform: translateX(0px) scale(0.78); }
+  66% { opacity: 1; transform: translateX(12px) scale(1); }
+  90%, 100% { opacity: 1; transform: translateX(184px) scale(1); }
+}
+
+.astro-walk-bob {
+  animation: astro-step-bob 420ms ease-in-out infinite alternate;
+}
+@keyframes astro-step-bob {
+  from { transform: translateY(0px) rotate(-2deg); }
+  to { transform: translateY(-4.5px) rotate(2deg); }
+}
+.astro-wave-arm {
+  transform-origin: 6px -10px;
+  animation: arm-wave 520ms ease-in-out infinite alternate;
+}
+@keyframes arm-wave {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(22deg); }
+}
+
+/* Excited waiting crowd hopping & waving arms enthusiastically */
+.crowd-person-hop {
+  animation: crowd-hop 780ms ease-in-out infinite alternate;
+}
+.landing-scene.is-reunion .crowd-person-hop {
+  animation: crowd-reunion-hop 460ms ease-in-out infinite alternate;
+}
+@keyframes crowd-hop {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-4px); }
+}
+@keyframes crowd-reunion-hop {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-9px); }
+}
+.crowd-arm-left {
+  transform-origin: -7px -11px;
+  animation: crowd-wave-l 620ms ease-in-out infinite alternate;
+}
+.crowd-arm-right {
+  transform-origin: 7px -11px;
+  animation: crowd-wave-r 620ms ease-in-out infinite alternate;
+}
+@keyframes crowd-wave-l {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+@keyframes crowd-wave-r {
+  from { transform: rotate(18deg); }
+  to { transform: rotate(-18deg); }
+}
+
+.crowd-cheer-bubbles {
+  animation: cheer-bubbles-in 12.8s ease-out forwards;
+}
+@keyframes cheer-bubbles-in {
+  0%, 72% { opacity: 0; transform: translateY(10px); }
+  78%, 100% { opacity: 1; transform: translateY(0px); }
+}
+.reunion-celebration-burst {
+  animation: reunion-burst-in 12.8s ease-out forwards;
+}
+@keyframes reunion-burst-in {
+  0%, 78% { opacity: 0; transform: translateY(12px); }
+  85%, 100% { opacity: 1; transform: translateY(-6px); }
 }
 
 /* ================= Opening Space → Aurora-26 Entry Intro Scene ================= */

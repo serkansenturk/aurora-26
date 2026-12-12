@@ -166,8 +166,7 @@ export function CanopyFrame() {
         </g>
       ))}
 
-      {/* Compact overhead crown strip & edge cabin lights */}
-      <rect x="612" y="0" width="216" height="22" rx="5" fill="#0d1016" stroke="#2c3442" />
+      {/* Edge cabin lights */}
       <rect x="8" y="88" width="68" height="7" rx="3" className="cabin-light" transform="rotate(-12 8 88)" />
       <rect x="1364" y="74" width="68" height="7" rx="3" className="cabin-light" transform="rotate(12 1432 74)" />
       {[
@@ -179,9 +178,6 @@ export function CanopyFrame() {
         [1118, 304],
       ].map(([x, y], i) => (
         <rect key={i} x={x} y={y} width="6" height="14" rx="2" className="amber-light" />
-      ))}
-      {[640, 668, 696, 744, 772, 800].map((x, i) => (
-        <circle key={x} cx={x} cy="11" r="3" className={i % 3 === 0 ? 'fill-red-400' : 'fill-cyan-300'} />
       ))}
 
       {/* Dashboard shell with padded glare shield */}

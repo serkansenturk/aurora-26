@@ -25,7 +25,7 @@ export function visualForCrewIndex(index: number): CrewVisual {
 interface Props {
   index: number;
   speaking?: boolean;
-  size?: 'md' | 'sm';
+  size?: 'md' | 'sm' | 'xs';
 }
 
 /**
@@ -35,7 +35,7 @@ interface Props {
  */
 export function AstronautPortrait({ index, speaking = true, size = 'md' }: Props) {
   const v = visualForCrewIndex(index);
-  const dim = size === 'sm' ? 'h-16 w-16' : 'h-20 w-20';
+  const dim = size === 'xs' ? 'h-11 w-11' : size === 'sm' ? 'h-16 w-16' : 'h-20 w-20';
 
   return (
     <div

@@ -474,26 +474,127 @@
   }
 }
 
-/* Easter egg: faded TED Üniversitesi patch on the hull (src/minigame/TeduPatch.tsx) */
-.tedu-patch {
-  opacity: 0.42;
-  filter: saturate(0.35);
-  transition: opacity 0.25s, transform 0.25s, filter 0.25s;
-  box-shadow: 0 0 0 1px rgb(148 163 184 / 0.25);
+/* ---------- Departure: big pivoting lever (LaunchPanel) ---------- */
+.launch-checks-pill {
+  @apply cursor-pointer list-none rounded-full border px-2.5 py-0.5 text-[11px] font-bold;
+  color: #fecaca;
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(127 29 29 / 0.35);
 }
-.tedu-patch:hover,
-.tedu-patch:focus-visible {
-  opacity: 1;
-  filter: none;
-  transform: scale(1.6);
-  outline: none;
-  box-shadow: 0 0 0 2px rgb(253 224 71 / 0.8), 0 0 14px rgb(253 224 71 / 0.45);
+.launch-checks-pill::-webkit-details-marker { display: none; }
+.launch-checks-pill.is-ok { color: #bbf7d0; border-color: rgb(52 211 153 / 0.6); background: rgb(6 78 59 / 0.45); }
+.launch-checks-pill:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.launch-checks-pop {
+  @apply absolute right-0 z-20 mt-1 w-60 space-y-1 rounded-lg border border-slate-600 p-2.5;
+  bottom: 100%;
+  margin-bottom: 6px;
+  background: #0b1220;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
 }
-.tedu-card {
+
+.big-lever {
+  --knob: #94a3b8;
+  --knob-dark: #334155;
+  @apply relative flex min-h-0 w-full flex-1 flex-col items-center rounded-xl text-center;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.big-lever:disabled { cursor: not-allowed; }
+.big-lever:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.big-lever-svg { display: block; width: 100%; height: 132px; }
+.big-lever-handle {
+  transform: translateY(var(--lift));
+  transition: transform 750ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.big-lever { --lift: 0px; }
+.big-lever-track { stroke: #334155; }
+.big-lever-halo { stroke: transparent; }
+.big-lever-tag { font: 700 10px ui-monospace, monospace; letter-spacing: 0.14em; fill: #94a3b8; }
+.big-lever-led { fill: #1e293b; stroke: #334155; }
+.big-lever-text { @apply -mt-0.5 block w-full px-2; }
+.big-lever-lamp {
+  @apply mb-0.5 inline-block rounded-full border px-2 text-[10px] font-extrabold tracking-[0.18em];
+  border-color: #475569;
+  color: #cbd5e1;
+  background: #0f172a;
+}
+
+/* locked: red grip insert, only the bottom lamp lit red */
+.big-lever.is-locked { --knob: #f87171; --knob-dark: #7f1d1d; }
+.big-lever.is-locked .led-0 { fill: #ef4444; filter: drop-shadow(0 0 4px #ef4444); }
+.big-lever.is-locked .big-lever-text { color: #94a3b8; }
+
+/* ready: green insert, lamps chase upward, slot glows; hover lifts the grip to HAZIR */
+.big-lever.is-ready { --knob: #6ee7b7; --knob-dark: #047857; }
+.big-lever.is-ready .big-lever-track { stroke: #34d399; filter: drop-shadow(0 0 5px rgb(52 211 153 / 0.9)); }
+.big-lever.is-ready .big-lever-led { animation: lever-chase 1.5s linear infinite; }
+.big-lever.is-ready .led-1 { animation-delay: 0.15s; }
+.big-lever.is-ready .led-2 { animation-delay: 0.3s; }
+.big-lever.is-ready .led-3 { animation-delay: 0.45s; }
+.big-lever.is-ready .led-4 { animation-delay: 0.6s; }
+.big-lever.is-ready .big-lever-halo { stroke: rgb(110 231 183 / 0.85); animation: lever-halo 1.4s ease-out infinite; }
+.big-lever.is-ready .big-lever-lamp { color: #bbf7d0; border-color: #34d399; background: rgb(6 78 59 / 0.6); }
+.big-lever.is-ready:hover { --lift: -38px; }
+.big-lever.is-ready:active { --lift: -76px; }
+@keyframes lever-chase {
+  0%, 60%, 100% { fill: #1e293b; }
+  20% { fill: #34d399; }
+}
+@keyframes lever-halo {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* departed: grip thrown to AYRIL, all lamps gold */
+.big-lever.is-departed { --knob: #fde047; --knob-dark: #a16207; --lift: -76px; }
+.big-lever.is-departed .big-lever-led { fill: #facc15; filter: drop-shadow(0 0 3px #facc15); }
+.big-lever.is-departed .big-lever-track { stroke: #fde047; }
+.big-lever.is-departed .big-lever-lamp { color: #fef9c3; border-color: #facc15; background: rgb(113 63 18 / 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .big-lever-handle { transition: none; }
+  .big-lever.is-ready .big-lever-halo,
+  .big-lever.is-ready .big-lever-led { animation: none; }
+  .big-lever.is-ready .big-lever-led { fill: #34d399; }
+}
+
+/* Easter egg: TED Üniversitesi parachute on the finale (src/minigame/TeduChute.tsx) */
+.tedu-chute {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  z-index: 60;
+  width: 96px;
+  height: 112px;
+  animation: parachute-drift 7s ease-in-out infinite alternate;
+}
+.tedu-chute.is-still { animation: none; }
+.tedu-chute-btn { display: block; width: 100%; height: 100%; border-radius: 12px; cursor: pointer; }
+.tedu-chute-btn:focus-visible { @apply outline-2 outline-offset-2 outline-amber-300; }
+.tedu-chute-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 12px rgb(253 224 71 / 0.4));
+  transition: opacity 0.2s;
+}
+.tedu-chute-card {
+  @apply pointer-events-none absolute flex w-64 items-center gap-2 rounded-lg border border-amber-300/50 px-3 py-2 text-left text-xs text-amber-50;
+  right: calc(100% + 6px);
+  top: 62%;
   background: linear-gradient(150deg, #0b2b55, #020a16);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s, transform 0.2s;
 }
+.tedu-chute:hover .tedu-chute-svg,
+.tedu-chute:focus-within .tedu-chute-svg,
+.tedu-chute.is-open .tedu-chute-svg { opacity: 1; }
+.tedu-chute:hover .tedu-chute-card,
+.tedu-chute:focus-within .tedu-chute-card,
+.tedu-chute.is-open .tedu-chute-card { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .tedu-patch { transition: none; }
-  .tedu-patch:hover, .tedu-patch:focus-visible { transform: none; }
+  .tedu-chute { animation: none; }
+  .tedu-chute-card { transition: none; }
 }

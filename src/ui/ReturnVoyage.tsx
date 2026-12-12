@@ -4,6 +4,7 @@ import { artUrl } from './art';
 import { EarthCanvas } from './cockpit/EarthCanvas';
 import { formatClock } from './labels';
 import { LandingSequence } from './LandingSequence';
+import { TeduChute } from '../minigame/TeduChute';
 import type { UiAction, UiState } from './missionReducer';
 import { AstronautPortrait, visualForCrewIndex } from './story/AstronautPortrait';
 import { DialogueFxBadge } from './story/DialogueStage';
@@ -195,16 +196,6 @@ export function ReturnVoyage({ ui, dispatch, reducedMotion = false }: Props) {
           <div className="voyage-arrival-backdrop is-visible absolute inset-0">
             <img src={artUrl('finale-home.jpg')} alt="" className="finale-bg-img" decoding="async" />
             <div className="finale-scrim absolute inset-0" />
-            {!reducedMotion && (
-              <svg className="landing-parachute" viewBox="0 0 120 140">
-                <path d="M12 52 C14 14, 106 14, 108 52 Q84 44 60 52 Q36 44 12 52 Z" fill="#fef2f2" stroke="#ef4444" strokeWidth="2.5" />
-                <path d="M36 48 C40 20, 80 20, 84 48" fill="none" stroke="#ef4444" strokeWidth="3" />
-                <line x1="16" y1="52" x2="54" y2="106" stroke="#cbd5e1" strokeWidth="1.2" />
-                <line x1="60" y1="50" x2="60" y2="106" stroke="#cbd5e1" strokeWidth="1.2" />
-                <line x1="104" y1="52" x2="66" y2="106" stroke="#cbd5e1" strokeWidth="1.2" />
-                <path d="M50 106 L70 106 L74 124 L46 124 Z" fill="#e2e8f0" stroke="#fbbf24" strokeWidth="1.8" />
-              </svg>
-            )}
           </div>
         )}
 
@@ -460,6 +451,7 @@ export function ReturnVoyage({ ui, dispatch, reducedMotion = false }: Props) {
           </div>
         </div>
       )}
+          {arrived && <TeduChute reducedMotion={reducedMotion} />}
         </>
       )}
     </div>
