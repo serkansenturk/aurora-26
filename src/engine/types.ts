@@ -256,6 +256,9 @@ export type CommandResult =
   | { ok: true; state: SimState }
   | { ok: false; state: SimState; code: RejectCode; reason: string };
 
+/** validateCommand result: the first failing check (1–13), or ok. Added in WP2. */
+export type ValidationResult = { ok: true } | { ok: false; code: RejectCode; reason: string };
+
 /** The 8 launch conditions, in SIMULATION_RULES.md order. */
 export const LAUNCH_CHECK_IDS = [
   'capsule_ready',
@@ -281,6 +284,11 @@ export interface LaunchReadiness {
   ok: boolean;
   checks: LaunchCheck[];
 }
+
+/** launch result. On failure the state is unchanged. Added in WP2. */
+export type LaunchResult =
+  | { ok: true; state: SimState; readiness: LaunchReadiness }
+  | { ok: false; state: SimState; readiness: LaunchReadiness };
 
 export interface PlanStep {
   command: Command;
